@@ -7,8 +7,7 @@ import { AreaChart, BarList, Ring } from "@/components/charts";
 import { Badge, Button, Card, cx, Field, PageTitle, Table } from "@/components/ui";
 import { downloadCsv } from "@/lib/export";
 import { DOC_TYPES, SECTORS } from "@/lib/seed";
-import { brand } from "@/lib/site";
-import { fmtDate, inr, invoiceTotals, totalsFor, upcomingEvents, useStore } from "@/lib/store";
+import { fmtDate, inr, totalsFor, upcomingEvents, useStore } from "@/lib/store";
 import type { Startup } from "@/lib/types";
 
 const short = (v: number) => (v >= 1e7 ? `₹${(v / 1e7).toFixed(1)} Cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)} L` : inr(v));

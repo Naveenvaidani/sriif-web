@@ -5,8 +5,7 @@ import { kycStatus } from "@/components/team-section";
 import Link from "next/link";
 import { Badge, Card, PageTitle, Progress, Stat } from "@/components/ui";
 import { DOC_TYPES } from "@/lib/seed";
-import { brand } from "@/lib/site";
-import { daysUntil, fmtDate, inr, invoiceTotals, totalsFor, useStartup, useStore } from "@/lib/store";
+import { daysUntil, fmtDate, inr, totalsFor, useStartup, useStore } from "@/lib/store";
 
 export default function Dashboard() {
   const { db, user } = useStore();

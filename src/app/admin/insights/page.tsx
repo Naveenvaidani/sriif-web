@@ -5,8 +5,7 @@ import { Printer } from "lucide-react";
 import type { ReactNode } from "react";
 import { BarList, Columns, Donut, MultiLine } from "@/components/charts";
 import { Button, Card, PageTitle } from "@/components/ui";
-import { brand } from "@/lib/site";
-import { inr, invoiceTotals, totalsFor, MONTHS, useStore } from "@/lib/store";
+import { inr, totalsFor, MONTHS, useStore } from "@/lib/store";
 
 const short = (v: number) => (v >= 1e7 ? `₹${(v / 1e7).toFixed(1)}Cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L` : v >= 1e3 ? `₹${Math.round(v / 1e3)}k` : inr(v));
 const qKey = (p: string) => `${p.slice(3)}-${p[1]}`;
