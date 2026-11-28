@@ -18,22 +18,26 @@ export function BarList({ data, unit = "", tone = "bg-brand" }: { data: { label:
 /** Line/area chart for a cumulative series. */
 export function AreaChart({ points, format, label }: { points: { x: string; y: number }[]; format: (v: number) => string; label: string }) {
   if (points.length === 0) return <p className="text-sm text-slate-500">No data yet.</p>;
-  const W = 600, H = 190, P = 30;
+  const W = 600, H = 220, PX = 24, PT = 40, PB = 40;
   const max = Math.max(1, ...points.map((p) => p.y));
-  const xs = (i: number) => P + (points.length === 1 ? (W - 2 * P) / 2 : (i * (W - 2 * P)) / (points.length - 1));
-  const ys = (v: number) => H - P - (v / max) * (H - 2 * P);
+  const n = points.length;
+  const xs = (i: number) => PX + (n === 1 ? (W - 2 * PX) / 2 : (i * (W - 2 * PX)) / (n - 1));
+  const ys = (v: number) => H - PB - (v / max) * (H - PT - PB);
+  // Keep the first and last labels inside the chart instead of centring them on the edge.
+  const anchor = (i: number) => (n > 1 && i === 0 ? "start" : n > 1 && i === n - 1 ? "end" : "middle");
   const line = points.map((p, i) => `${xs(i)},${ys(p.y)}`).join(" ");
   return (
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${label}: ${points.map((p) => `${p.x} ${format(p.y)}`).join(", ")}`}>
-        {[0, 0.5, 1].map((g) => <line key={g} x1={P} x2={W - P} y1={ys(max * g)} y2={ys(max * g)} stroke="#e2e8f0" strokeDasharray="4 4" />)}
-        <polygon points={`${xs(0)},${H - P} ${line} ${xs(points.length - 1)},${H - P}`} fill="rgb(11 60 111 / 0.12)" />
+        {[0.5, 1].map((g) => <line key={g} x1={PX} x2={W - PX} y1={ys(max * g)} y2={ys(max * g)} stroke="#e2e8f0" strokeDasharray="4 4" />)}
+        <line x1={PX} x2={W - PX} y1={H - PB} y2={H - PB} stroke="#cbd5e1" />
+        <polygon points={`${xs(0)},${H - PB} ${line} ${xs(n - 1)},${H - PB}`} fill="rgb(11 60 111 / 0.12)" />
         <polyline points={line} fill="none" stroke="#0b3c6f" strokeWidth="3" strokeLinejoin="round" />
         {points.map((p, i) => (
           <g key={p.x}>
-            <circle cx={xs(i)} cy={ys(p.y)} r="5" fill="#f5a623" stroke="#071f3a" strokeWidth="2" />
-            <text x={xs(i)} y={H - 8} textAnchor="middle" fontSize="17" fill="#64748b">{p.x}</text>
-            <text x={xs(i)} y={ys(p.y) - 10} textAnchor="middle" fontSize="17" fontWeight="600" fill="#071f3a">{format(p.y)}</text>
+            <circle cx={xs(i)} cy={ys(p.y)} r="6" fill="#f5a623" stroke="#071f3a" strokeWidth="2" />
+            <text x={xs(i)} y={H - 10} textAnchor={anchor(i)} fontSize="17" fill="#64748b">{p.x}</text>
+            <text x={xs(i)} y={ys(p.y) - 14} textAnchor={anchor(i)} fontSize="17" fontWeight="600" fill="#071f3a">{format(p.y)}</text>
           </g>
         ))}
       </svg>
