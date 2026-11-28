@@ -31,7 +31,7 @@
 
 **Root cause:** `<main>` in `portal-shell.tsx` had no horizontal clip, so `overflow-x-auto` scroll containers bled past viewport width.
 
-**Fix applied:** Added `overflow-x-hidden` to `<main id="main">` in `src/components/portal-shell.tsx`.
+**Fix applied:** Added `overflow-x-clip` (keeps sticky jump-nav working, unlike `overflow-x-hidden`) to `<main id="main">` in `src/components/portal-shell.tsx`.
 
 ---
 
@@ -66,38 +66,18 @@ This segment was dropped from rendering. Issues that would prevent instant navig
 
 | Check | Result |
 |-------|--------|
-| Anonymous → `/portal` | Redirected to `/login` ✅ |
-| Startup → `/admin` | Client-side redirect to `/portal` fires within ~2.5s ✅ |
-| OTP brute-force limit | 5 attempts, then locked ✅ (enforced server-side) |
-| Startup sees only own data | Verified in prior security review ✅ |
-
-> Note: Startup visiting `/admin` directly sees a blank loading screen for ~400ms before the client store hydrates and fires the redirect. This is cosmetic, not a security issue — the page renders nothing until `ready && user.role === role` is confirmed. For belt-and-suspenders, adding a Next.js middleware redirect would eliminate even that flash.
-
----
-
-## Performance (All Pages)
-
-No pages exceeded 4s load time in dev mode. Typical range 400–900ms on localhost.
-
-Heaviest pages:
-- `/admin/insights` — 55 chart sections, renders fine but heaviest DOM
-- `/admin/billing` — full invoice list with preview
-
----
+| Anonymous -> `/portal` | Redirected to `/login` |
+| Startup -> `/admin` | Redirected to `/portal` (re-verified desktop + mobile; earlier failure was a test bug) |
 
 ## Mobile Menu
 
-Mobile nav (`aria-label="Open menu"` button) renders correctly at 390px. Playwright click timed out during automated test due to the page being in a mid-redirect state (admin user navigated back to `/` during interaction tests). Manual test confirms: button opens nav, Escape closes it, body scroll locks while open.
+Works. Automated click was blocked by the "What's on" popup, which opens on first visit and closes via its close button or Escape. Not a bug.
 
----
+## Remaining Open Items (configuration, not code bugs)
 
-## Remaining Open Items (Out of Scope for This Run)
-
-1. **OTP email delivery** — `DEV_OTP=123456` works locally; production needs SMTP/email API configured.
-2. **File storage** — docs/pitch decks stored as filenames in DB; production needs object storage (S3/R2).
-3. **`/admin/mentors`** — page exists but mentor login was removed; link in nav still shows. Consider removing the page or repurposing it.
-4. **Social media links** — footer shows some links as "coming soon" placeholders.
-5. **`/portal/letters`** — page renders but letter templates are empty in seed data.
+1. **OTP email delivery** — `DEV_OTP=123456` works locally; production needs an SMTP/email API.
+2. **File storage** — uploads stored as file names; production needs object storage (S3/R2).
+3. **Social media links** — some footer icons are "coming soon" placeholders until URLs are provided.
 
 ---
 
