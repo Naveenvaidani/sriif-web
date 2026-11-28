@@ -27,7 +27,7 @@ export default function Mentors() {
           <Field label="Name"><input className="field" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Designation"><input className="field" value={f.designation} onChange={(e) => setF({ ...f, designation: e.target.value })} /></Field>
           <Field label="Expertise"><input className="field" value={f.expertise} onChange={(e) => setF({ ...f, expertise: e.target.value })} /></Field>
-          <Field label="Email"><input className="field" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />{taken && <span className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600">Email already in use.</span>}</Field>
+          <Field label="Email"><input className="field" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />{taken && <span role="alert" className="mt-1 block text-xs text-red-700">Email already in use.</span>}</Field>
           <Field label="Phone"><input className="field" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
           <Button type="submit" disabled={taken}>Add mentor</Button>
         </form>

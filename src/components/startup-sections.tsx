@@ -390,7 +390,7 @@ export function ProgressSection({ s, mode }: P) {
           setOpen(false);
           setF({ ...f, milestones: "", challenges: "", support: "" });
         }}>
-          <Field label="Period" className="md:col-span-4"><select className="field" {...bind("period")}>{QUARTERS.map((q) => <option key={q}>{q}</option>)}</select>{dup && <span className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600">Already submitted for this period.</span>}</Field>
+          <Field label="Period" className="md:col-span-4"><select className="field" {...bind("period")}>{QUARTERS.map((q) => <option key={q}>{q}</option>)}</select>{dup && <span role="alert" className="mt-1 block text-xs text-red-700">Already submitted for this period.</span>}</Field>
           <Field label="Milestones achieved" className="md:col-span-4"><textarea className="field" required {...bind("milestones")} /></Field>
           <Field label="Users"><input className="field" type="number" min={0} {...bind("users")} /></Field>
           <Field label="Revenue (₹)"><input className="field" type="number" min={0} {...bind("revenue")} /></Field>
