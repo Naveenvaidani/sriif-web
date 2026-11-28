@@ -12,11 +12,11 @@ import { cx, LinkButton } from "./ui";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-3">
-      <Image src={asset("/img/logo-sm.png")} alt="SRIIF logo" width={44} height={44} className="rounded-full bg-white" priority />
-      <span className="leading-tight">
+    <Link href="/" className="flex min-w-0 items-center gap-3">
+      <Image src={asset("/img/logo-sm.png")} alt="" width={44} height={44} className="shrink-0 rounded-full bg-white" priority />
+      <span className="min-w-0 leading-tight">
         <span className={cx("block text-lg font-extrabold tracking-wide", light ? "text-white" : "text-brand")}>{brand.name}</span>
-        <span className={cx("hidden text-[11px] sm:block", light ? "text-white/70" : "text-slate-500 xl:hidden 2xl:block")}>{brand.fullName}</span>
+        <span className={cx("block max-w-[14rem] text-xs font-medium sm:max-w-none xl:max-w-[13rem] 2xl:max-w-none", light ? "text-white/75" : "text-slate-600")}>{brand.fullName}</span>
       </span>
     </Link>
   );
@@ -24,8 +24,8 @@ export function Logo({ light }: { light?: boolean }) {
 
 function AuthButton() {
   const { user, ready } = useStore();
-  if (ready && user) return <LinkButton href={homeFor(user.role)} variant="outline" size="sm">My portal</LinkButton>;
-  return <LinkButton href="/login" variant="outline" size="sm">Portal Login</LinkButton>;
+  if (ready && user) return <LinkButton href={homeFor(user.role)} variant="outline" size="sm" className="whitespace-nowrap">My portal</LinkButton>;
+  return <LinkButton href="/login" variant="outline" size="sm" className="whitespace-nowrap">Portal Login</LinkButton>;
 }
 
 export function SiteHeader() {
@@ -72,7 +72,7 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-2 xl:flex">
           <AuthButton />
-          <LinkButton href="/apply" variant="accent" size="sm">Apply for Incubation</LinkButton>
+          <LinkButton href="/apply" variant="accent" size="sm" className="whitespace-nowrap">Apply for Incubation</LinkButton>
         </div>
         <button className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100 xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}</button>
       </div>
