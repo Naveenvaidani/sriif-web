@@ -274,6 +274,10 @@ export const seed: DB = {
     { id: "u-s4", name: "Meena S", email: "meena@voicebridge.example.in", phone: "9845099999", role: "startup", designation: "Founder", startupId: "s3", active: true },
     { id: "u-m1", name: "Dr. Sunita Iyer", email: "mentor@sriif.in", phone: "9000000002", role: "mentor", designation: "Physician & Founder", expertise: "HealthTech, Clinical, Regulatory", active: true },
     { id: "u-m2", name: "Anita Rao", email: "anita@mentor.example.in", phone: "9000000003", role: "mentor", designation: "Venture Partner", expertise: "Fundraising, Valuation", active: true },
+    { id: "u-m3", name: "Dr. K. Pugalendhi", email: "pugalendhi@mentor.example.in", phone: "", role: "mentor", designation: "Ex-VP Product", expertise: "Product & Strategy, Product-market fit, Roadmaps", active: true },
+    { id: "u-m4", name: "Imran Sheikh", email: "imran@mentor.example.in", phone: "", role: "mentor", designation: "Patent Attorney", expertise: "Legal / IP, Patents, Contracts, Compliance", active: true },
+    { id: "u-m5", name: "Divya Menon", email: "divya@mentor.example.in", phone: "", role: "mentor", designation: "Growth Advisor", expertise: "Marketing & Sales, GTM, Pricing", active: true },
+    { id: "u-m6", name: "Rahul Verma", email: "rahul@mentor.example.in", phone: "", role: "mentor", designation: "Research Scientist", expertise: "Deep-tech, R&D, Prototyping", active: true },
   ],
   startups: [careloop, greenleaf, voice],
   tickets: [

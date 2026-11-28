@@ -4,7 +4,7 @@ import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, ExternalLink, Pause,
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { about, asset, brand, facilities, journey, mentors, programs, team, why } from "@/lib/site";
+import { about, asset, brand, facilities, journey, programs, team, why } from "@/lib/site";
 import { useStore } from "@/lib/store";
 import type { Showcase } from "@/lib/types";
 
@@ -229,19 +229,25 @@ export function TeamBlock() {
 }
 
 export function MentorsBlock() {
+  const { db } = useStore();
+  const list = db.users.filter((u) => u.role === "mentor" && u.active);
   return (
     <Container>
       <SectionHead label="Mentors" title="Learn from people who have done it" sub="Domain experts who review SRIIF startups and guide founders." />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {mentors.map((m) => (
-          <div key={m.name} className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="text-lg font-semibold text-brand-dark">{m.name}</p>
-            <p className="text-sm font-medium text-brand">{m.area} · <span className="font-normal text-slate-500">{m.role}</span></p>
-            <p className="mt-2 text-sm text-slate-600">{m.desc}</p>
-            <div className="mt-3 flex flex-wrap gap-1">{m.tags.map((t) => <span key={t} className="rounded-full bg-surface px-2 py-0.5 text-xs text-brand">{t}</span>)}</div>
-          </div>
-        ))}
-      </div>
+      {list.length === 0 ? <p className="text-slate-600">The mentor panel is being updated.</p> : (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((m) => {
+            const tags = (m.expertise ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+            return (
+              <div key={m.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+                <p className="text-lg font-semibold text-brand-dark">{m.name}</p>
+                <p className="text-sm font-medium text-brand">{tags[0] ?? "Mentor"}{m.designation && <span className="font-normal text-slate-500"> · {m.designation}</span>}</p>
+                {tags.length > 0 && <div className="mt-3 flex flex-wrap gap-1">{tags.map((t) => <span key={t} className="rounded-full bg-surface px-2 py-0.5 text-xs text-brand">{t}</span>)}</div>}
+              </div>
+            );
+          })}
+        </div>
+      )}
       <div className="mt-8 rounded-xl bg-surface p-5 text-sm text-slate-700">
         Want to mentor SRIIF startups? <Link className="font-semibold text-brand underline" href="/join?role=Mentor">Express interest on the Join Us page</Link>.
       </div>

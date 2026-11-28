@@ -181,15 +181,6 @@ export const team = [
   { name: "Ms. P. Harish", role: "Community Lead", desc: "Events, founder meetups and outreach.", img: "" },
 ];
 
-export const mentors = [
-  { name: "Dr. K. Pugalendhi", area: "Product & Strategy", role: "Ex-VP Product", desc: "Twenty years building products; helps founders find product-market fit.", tags: ["Product", "Strategy", "Roadmaps"] },
-  { name: "Anita Rao", area: "Finance & Funding", role: "Venture Partner", desc: "Guides fundraising, valuation and investor conversations.", tags: ["Fundraising", "Valuation", "Cap tables"] },
-  { name: "Imran Sheikh", area: "Legal / IP", role: "Patent Attorney", desc: "IP strategy, contracts and compliance.", tags: ["Patents", "Contracts", "Compliance"] },
-  { name: "Divya Menon", area: "Marketing & Sales", role: "Growth Advisor", desc: "Helps with first customers and pricing.", tags: ["GTM", "Pricing", "Sales"] },
-  { name: "Rahul Verma", area: "Deep-tech", role: "Research Scientist", desc: "Supports hardware and science-based ventures.", tags: ["R&D", "Prototyping", "Patents"] },
-  { name: "Sunita Iyer", area: "HealthTech", role: "Physician & Founder", desc: "Advises on trials, regulation and clinical partnerships.", tags: ["Clinical", "Regulatory", "Hospitals"] },
-];
-
 export const funding = [
   { title: "Seed grants", desc: "Early grants for proof of concept through BIRAC BioNEST and Startup TN schemes." },
   { title: "Angel & VC connects", desc: "Introductions to angel networks and seed funds at Demo Days and Investor Connect." },

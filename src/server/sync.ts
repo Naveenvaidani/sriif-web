@@ -30,7 +30,9 @@ function applyList<T extends { id: string }>(cur: T[], d: ReturnType<typeof diff
 
 // ── What each role may see ─────────────────────────────────────────────
 
-const PUBLIC_CMS = (db: DB) => ({ ...db, users: [], startups: [], tickets: [], requests: [], notices: [], audit: [], messages: [], inquiries: [] });
+/** Public mentor directory: name, designation and expertise only (no contact details). */
+const publicMentors = (db: DB): User[] => db.users.filter((u) => u.role === "mentor" && u.active).map((u) => ({ id: u.id, name: u.name, email: "", phone: "", role: "mentor", designation: u.designation, expertise: u.expertise, active: true }));
+const PUBLIC_CMS = (db: DB) => ({ ...db, users: publicMentors(db), startups: [], tickets: [], requests: [], notices: [], audit: [], messages: [], inquiries: [] });
 
 /** Other startups as anonymous stubs that only carry facility bookings (needed for slot availability). */
 function stub(s: Startup): Startup {
@@ -50,7 +52,7 @@ export function scope(db: DB, user: User | null): DB {
   return {
     ...PUBLIC_CMS(db),
     startups: db.startups.map((s) => (s.id === sid ? s : stub(s))),
-    users: db.users.filter((u) => u.startupId === sid || u.role === "admin").map((u) => (u.role === "admin" ? { id: u.id, name: u.name, email: "", phone: "", role: u.role, designation: u.designation, active: u.active } : u)),
+    users: [...publicMentors(db), ...db.users.filter((u) => u.startupId === sid || u.role === "admin").map((u) => (u.role === "admin" ? { id: u.id, name: u.name, email: "", phone: "", role: u.role, designation: u.designation, active: u.active } : u))],
     tickets: db.tickets.filter((t) => t.startupId === sid),
     messages: db.messages.filter((m) => m.startupId === sid),
     notices: db.notices,
