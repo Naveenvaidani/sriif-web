@@ -133,3 +133,25 @@ How it fits together:
 - `NEXT_PUBLIC_API=1` in `.env` switches the browser store from local storage to the API.
 
 Not done yet: sending OTP emails (needs an SMTP or email API account), file storage outside the database (uploads are stored as data in Postgres for now), and hosting.
+
+## Docker image
+
+Every push to `main` builds the server image and publishes it to GitHub Container Registry as `ghcr.io/jeyadev-jd/sriif-web` (tags `latest` and `sha-<commit>`). Pull requests build it without publishing.
+
+On start the container applies database migrations, creates the first admin if the database has none (`ADMIN_EMAIL`), then serves the app on port 3000 as a non-root user. `GET /api/health` returns 200 when Postgres is reachable.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | Postgres connection string |
+| `SESSION_SECRET` | yes | Signs login cookies (`openssl rand -hex 32`) |
+| `REDIS_URL` | no | Cache, shared rate limits, write lock |
+| `ADMIN_EMAIL`, `ADMIN_NAME` | no | First admin on an empty database |
+| `DEV_OTP` | no | Fixed login code for local testing only. There is no email service yet, so without it nobody can log in; never set it on a public server |
+
+Run the whole stack locally (app on http://localhost:3100):
+
+```bash
+docker compose --profile app up -d --build
+```
+
+Login cookies are `Secure` in production, so a deployed server must use HTTPS (localhost is fine).

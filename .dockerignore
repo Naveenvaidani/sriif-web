@@ -1,0 +1,16 @@
+.git
+.github
+.next
+out
+node_modules
+src/generated
+.env
+.env.*
+!.env.example
+*.log
+Dockerfile
+.dockerignore
+docker-compose.yml
+README.md
+QA-REPORT.md
+graphify-out

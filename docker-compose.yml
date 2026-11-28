@@ -1,4 +1,6 @@
-# Local PostgreSQL and Redis for the SRIIF portal backend.
+# SRIIF portal: Postgres, Redis and (optionally) the app image.
+#   docker compose up -d db cache        -> databases only, run the app with `npm run dev`
+#   docker compose --profile app up -d   -> also build and run the production image on http://localhost:3100
 services:
   db:
     image: postgres:17.6-alpine
@@ -28,5 +30,22 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  app:
+    profiles: [app]
+    build: .
+    image: sriif-web:local
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      cache: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://sriif:sriif_local_only@db:5432/sriif
+      REDIS_URL: redis://cache:6379
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      # Local testing only: there is no email service yet, so codes are fixed. Never set this in production.
+      DEV_OTP: ${DEV_OTP:-}
+    ports:
+      - "127.0.0.1:3100:3000"
 volumes:
   pgdata:
