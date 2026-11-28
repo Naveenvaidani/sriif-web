@@ -211,7 +211,7 @@ export type JoinRequest = {
   startupName: string;
   idea: string;
   stage: string;
-  via: "Email" | "Google Form" | "Walk-in";
+  via: "Website" | "Email" | "Google Form" | "Walk-in";
   receivedOn: string;
   status: "New" | "In review" | "Onboarded" | "Declined";
   note: string;

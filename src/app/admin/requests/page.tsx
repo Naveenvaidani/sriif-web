@@ -16,7 +16,7 @@ export default function Requests() {
 
   return (
     <>
-      <PageTitle title="Onboarding requests" sub="People ask to join by email or the Google form. Log each one here, review, then onboard selected teams." action={<Button onClick={() => setOpen(true)}>+ Log request</Button>} />
+      <PageTitle title="Onboarding requests" sub="Applications from the website arrive here automatically. Log email, Google form or walk-in requests by hand, review, then onboard selected teams." action={<Button onClick={() => setOpen(true)}>+ Log request</Button>} />
       <Card>
         <Table head={["Received", "Founder", "Startup / idea", "Via", "Status", "Note", ""]} rows={[...db.requests].sort((a, b) => b.receivedOn.localeCompare(a.receivedOn)).map((r) => [
           fmtDate(r.receivedOn),

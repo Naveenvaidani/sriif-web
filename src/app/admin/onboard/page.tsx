@@ -25,8 +25,8 @@ function Onboard({ reqId }: { reqId: string | null }) {
   const req = db.requests.find((r) => r.id === reqId);
 
   const [s, setS] = useState({
-    name: req?.startupName ?? "", oneLiner: req?.idea ?? "", program: "Incubation" as Startup["program"], cohort: "Cohort 2027-A",
-    stage: "Idea" as Startup["stage"], sectors: [] as string[], email: req?.email ?? "", phone: req?.phone ?? "",
+    name: req?.startupName ?? "", oneLiner: (req?.idea ?? "").replace(/^\[(Pre-Incubation|Incubation)\]\s*/, ""), program: (req?.idea.startsWith("[Pre-Incubation]") ? "Pre-Incubation" : "Incubation") as Startup["program"], cohort: "Cohort 2027-A",
+    stage: (["Idea", "MVP", "Revenue", "Scaling"].includes(req?.stage ?? "") ? req!.stage : "Idea") as Startup["stage"], sectors: [] as string[], email: req?.email ?? "", phone: req?.phone ?? "",
     seatType: "Dedicated desk", seatCount: 1, seatRate: 3000, equityTaken: false, mentorIds: [] as string[],
   });
   const [team, setTeam] = useState<Member[]>([{ name: req?.name ?? "", designation: "Founder", email: req?.email ?? "", phone: req?.phone ?? "" }]);

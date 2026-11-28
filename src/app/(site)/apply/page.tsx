@@ -12,8 +12,8 @@ export default function Apply() {
       <PageHero eyebrow="Apply for Incubation" title="Tell us about your idea" sub="There is no self sign-up. Send your request by email or the application form. The SRIIF team reviews it, meets you, and if selected, onboards your whole team and creates your portal logins." img="/img/preincubation.webp" />
       <Container className="grid gap-8 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-xl font-bold text-brand-dark">Option 1 · Email SRIIF</h2>
-          <p className="mt-1 text-sm text-slate-600">Fill this and press the button. It opens your mail app with a ready email to <b>{brand.email}</b>.</p>
+          <h2 className="text-xl font-bold text-brand-dark">Option 1 · Apply online</h2>
+          <p className="mt-1 text-sm text-slate-600">Your application goes straight to the SRIIF team. You can also email <b>{brand.email}</b>.</p>
           <MailRequest />
         </div>
         <div className="space-y-6">
@@ -25,7 +25,7 @@ export default function Apply() {
           <div className="rounded-2xl bg-surface p-6 text-sm text-slate-700">
             <h3 className="font-semibold text-brand-dark">What happens next</h3>
             <ol className="mt-2 list-decimal space-y-1 pl-5">
-              <li>SRIIF admin logs your request and replies.</li>
+              <li>SRIIF reviews your application and replies by email.</li>
               <li>Screening call and pitch to the selection panel.</li>
               <li>If selected, you sign the incubation agreement.</li>
               <li>Admin adds your startup and team members to the portal; each member gets a login.</li>

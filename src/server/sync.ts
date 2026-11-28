@@ -72,6 +72,11 @@ export function apply(cur: DB, base: DB, next: DB, user: User | null, now: strin
       if (q.kind !== "Contact" && q.kind !== "Join Us") continue;
       out.inquiries.unshift({ id: q.id, kind: q.kind, type: str(q.type, 80), name: str(q.name, 120), email: str(q.email, 200), phone: str(q.phone, 30), org: str(q.org, 200), message: str(q.message, 4000), at: now, status: "New" });
     }
+    // Apply for Incubation form: lands in Onboarding requests, always New, decided by SRIIF.
+    for (const r of diff(base.requests, next.requests).added.slice(0, 1)) {
+      if (out.requests.some((x) => x.id === r.id)) continue;
+      out.requests.unshift({ id: str(r.id, 40), name: str(r.name, 120), email: str(r.email, 200), phone: "", startupName: str(r.startupName, 200), idea: str(r.idea, 4000), stage: str(r.stage, 40), via: "Website", receivedOn: now.slice(0, 10), status: "New", note: "" });
+    }
     return out;
   }
   return applyStartup(out, base, next, user, now);
