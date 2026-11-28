@@ -1,4 +1,5 @@
 import "server-only";
+import { hitCount } from "./redis";
 import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
@@ -47,11 +48,14 @@ export function sameOrigin(req: Request) {
   try { return new URL(o).host === req.headers.get("host"); } catch { return false; }
 }
 
-// Simple in-memory rate limit per client IP (one server process; use Redis or similar when scaling out).
+// Rate limit per client IP: shared in Redis across server instances; in-process fallback without Redis.
 const hits = new Map<string, number[]>();
-export function rateLimited(req: Request, bucket: string, max: number, windowMs: number) {
+export async function rateLimited(req: Request, bucket: string, max: number, windowMs: number) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
-  const key = `${bucket}:${ip}`, now = Date.now();
+  const key = `${bucket}:${ip}`;
+  const shared = await hitCount(key, windowMs);
+  if (shared !== null) return shared > max;
+  const now = Date.now();
   const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
   list.push(now);
   hits.set(key, list);

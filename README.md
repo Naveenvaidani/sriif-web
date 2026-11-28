@@ -107,7 +107,7 @@ Needs Node 22+ and Docker.
 ```bash
 cp .env.example .env          # then set SESSION_SECRET (openssl rand -hex 32)
 npm install                   # also generates the Prisma client
-npm run setup                 # starts Postgres in Docker, creates tables, loads demo data
+npm run setup                 # starts Postgres and Redis in Docker, creates tables, loads demo data
 npm run dev                   # http://localhost:3000
 ```
 
@@ -120,7 +120,10 @@ Useful commands:
 | `npm run db:studio` | Browse and edit tables in Prisma Studio |
 | `npx prisma migrate dev --name <change>` | After editing `prisma/schema.prisma` |
 | `npx prisma migrate reset` | Wipe the local database and reseed (asks first) |
-| `docker compose down` | Stop Postgres (data is kept in the `pgdata` volume) |
+| `docker compose down` | Stop Postgres and Redis (Postgres data is kept in the `pgdata` volume) |
+| `docker exec sriif-web-cache-1 redis-cli del sriif:db:snapshot` | Drop the cached data after editing tables by hand (e.g. in Prisma Studio) |
+
+Redis (optional, `REDIS_URL`) caches the data snapshot that every page loads (about 8 ms instead of 120 ms from Postgres), keeps rate limits shared across server instances, and holds a write lock so two instances never save over each other. Saves always read from Postgres and refresh the cache afterwards. Leave `REDIS_URL` empty, or let Redis go down, and the app runs on Postgres alone.
 
 How it fits together:
 

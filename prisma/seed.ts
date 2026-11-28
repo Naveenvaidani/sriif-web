@@ -3,6 +3,7 @@ import "dotenv/config";
 import { seed } from "../src/lib/seed";
 import { EMPTY, persist } from "../src/server/data";
 import { prisma } from "../src/server/prisma";
+import { clearDbCache, redis } from "../src/server/redis";
 
 async function main() {
   if (await prisma.user.count()) {
@@ -10,6 +11,7 @@ async function main() {
     return;
   }
   await persist({ ...EMPTY, cms: {} as typeof EMPTY.cms, facilities: [] }, seed);
+  await clearDbCache();
   console.log(`Seeded ${seed.users.length} users and ${seed.startups.length} startups.`);
 }
-main().finally(() => prisma.$disconnect());
+main().finally(async () => { await prisma.$disconnect(); (await redis())?.destroy(); });

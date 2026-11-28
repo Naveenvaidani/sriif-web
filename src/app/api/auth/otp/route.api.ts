@@ -5,7 +5,7 @@ const GENERIC = { ok: true, message: "If this email is registered, an OTP has be
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return Response.json({ error: "Cross-site request blocked." }, { status: 403 });
-  if (rateLimited(req, "auth", 20, 15 * 60_000)) return Response.json({ error: "Too many attempts. Try again in 15 minutes." }, { status: 429 });
+  if (await rateLimited(req, "auth", 20, 15 * 60_000)) return Response.json({ error: "Too many attempts. Try again in 15 minutes." }, { status: 429 });
   const { email } = (await req.json().catch(() => ({}))) as { email?: string };
   const e = String(email ?? "").trim().toLowerCase();
   if (!e || e.length > 200) return Response.json({ error: "Enter your email." }, { status: 400 });

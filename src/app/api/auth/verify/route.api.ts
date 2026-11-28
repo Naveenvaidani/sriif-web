@@ -4,7 +4,7 @@ import { rateLimited, hashOtp, sameOrigin, setSession } from "@/server/session";
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return Response.json({ error: "Cross-site request blocked." }, { status: 403 });
-  if (rateLimited(req, "auth", 20, 15 * 60_000)) return Response.json({ error: "Too many attempts. Try again in 15 minutes." }, { status: 429 });
+  if (await rateLimited(req, "auth", 20, 15 * 60_000)) return Response.json({ error: "Too many attempts. Try again in 15 minutes." }, { status: 429 });
   const { email, otp } = (await req.json().catch(() => ({}))) as { email?: string; otp?: string };
   const e = String(email ?? "").trim().toLowerCase();
   const rec = await prisma.otpCode.findUnique({ where: { email: e } });

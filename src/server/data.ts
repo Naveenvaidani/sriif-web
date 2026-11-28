@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { seed } from "@/lib/seed";
 import type { AuditEntry, Cms, DB, Startup } from "@/lib/types";
 import { prisma } from "./prisma";
+import { cacheIfUnchanged, readSnapshot, snapshotVersion } from "./redis";
 
 type Tx = Prisma.TransactionClient;
 type Obj = Record<string, unknown>;
@@ -108,6 +109,16 @@ export async function persist(prev: DB, next: DB) {
     if (!same(prev.cms, next.cms)) await tx.setting.upsert({ where: { key: "cms" }, create: { key: "cms", value: next.cms as unknown as Prisma.InputJsonValue }, update: { value: next.cms as unknown as Prisma.InputJsonValue } });
     if (!same(prev.facilities, next.facilities)) await tx.setting.upsert({ where: { key: "facilities" }, create: { key: "facilities", value: next.facilities }, update: { value: next.facilities } });
   }, { timeout: 30_000 });
+}
+
+/** Read path: Redis snapshot when available, else Postgres (and fill the cache). */
+export async function cachedDb(): Promise<DB> {
+  const hit = await readSnapshot();
+  if (hit) return hit as DB;
+  const ver = await snapshotVersion();
+  const db = await loadDb();
+  await cacheIfUnchanged(JSON.stringify(db), ver);
+  return db;
 }
 
 export const EMPTY: DB = { users: [], startups: [], tickets: [], requests: [], notices: [], audit: [], facilities: [], blocks: [], messages: [], inquiries: [], cms: seed.cms };

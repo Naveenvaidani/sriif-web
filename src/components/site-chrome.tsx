@@ -13,7 +13,7 @@ import { cx, LinkButton } from "./ui";
 export function Logo({ light }: { light?: boolean }) {
   return (
     <Link href="/" className="flex min-w-0 items-center gap-3 xl:shrink-0">
-      <Image src={asset("/img/logo-sm.png")} alt="" width={44} height={44} className="shrink-0 rounded-full bg-white" priority />
+      <Image src={asset("/img/logo-sm.png")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full bg-white sm:h-14 sm:w-14 2xl:h-16 2xl:w-16" priority />
       <span className="min-w-0 leading-tight">
         <span className={cx("block max-w-[15rem] text-[15px] font-extrabold sm:max-w-none sm:text-base xl:w-[15.5rem] xl:max-w-none", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
       </span>
@@ -51,7 +51,7 @@ export function SiteHeader() {
   }, []);
   return (
     <header className={cx("sticky top-0 z-40 border-b bg-white transition-shadow", scrolled ? "border-slate-200 shadow-sm" : "border-transparent")}>
-      <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-4 px-4 py-3">
+      <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-2 px-4 py-3 2xl:gap-4">
         <Logo />
         <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
           {nav.map((n) => (
