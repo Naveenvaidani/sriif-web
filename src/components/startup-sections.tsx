@@ -11,10 +11,10 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { DOC_TYPES, FACILITY_RULES, SECTORS, SLOTS } from "@/lib/seed";
 import { slotConflict } from "@/lib/facility";
-import { brand } from "@/lib/site";
-import { daysUntil, fmtDate, inr, invoiceTotals, today, uid, useStore } from "@/lib/store";
+import { daysUntil, fmtDate, inr, totalsFor, today, uid, useStore } from "@/lib/store";
 import type { Award, Booking, FundingEntry, InvoiceLine, Startup } from "@/lib/types";
 import { LineEditor, LineTable } from "./invoice-editor";
+import { isInter, nextInvoiceNo, placeOfSupply } from "@/lib/gst";
 import { Badge, Button, Card, cx, Empty, Field, Modal, readFile, ReadOnlyNote, Stat, Table } from "./ui";
 
 export type Mode = "startup" | "admin" | "mentor";
@@ -549,6 +549,9 @@ export function FacilitiesSection({ s, mode }: P) {
 /* ───────────── Invoices ───────────── */
 export function InvoicesSection({ s, mode }: P) {
   const edit = useEdit(s);
+  const { db } = useStore();
+  const bill = db.cms.billing;
+  const inter = isInter(bill, s);
   const [pay, setPay] = useState<string | null>(null);
   const [utr, setUtr] = useState("");
   const [view, setView] = useState<string | null>(null);
@@ -558,8 +561,8 @@ export function InvoicesSection({ s, mode }: P) {
   const [period, setPeriod] = useState("");
   if (mode === "mentor") return <Empty>Not available for mentors.</Empty>;
   const shown = (i: Startup["invoices"][number]) => i.status === "Due" && i.utr ? "Pending" : i.status === "Due" && i.due < today() ? "Overdue" : i.status;
-  const due = s.invoices.filter((i) => i.status === "Due").reduce((a, i) => a + invoiceTotals(i.lines, brand.gstRate, i.discount).total, 0);
-  const paid = s.invoices.filter((i) => i.status === "Paid").reduce((a, i) => a + invoiceTotals(i.lines, brand.gstRate, i.discount).total, 0);
+  const due = s.invoices.filter((i) => i.status === "Due").reduce((a, i) => a + totalsFor(db.cms.billing, s, i).total, 0);
+  const paid = s.invoices.filter((i) => i.status === "Paid").reduce((a, i) => a + totalsFor(db.cms.billing, s, i).total, 0);
   const viewing = s.invoices.find((i) => i.id === view);
   const openEditor = (id: string | "new") => {
     const i = s.invoices.find((x) => x.id === id);
@@ -573,12 +576,12 @@ export function InvoicesSection({ s, mode }: P) {
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Outstanding" value={inr(due)} tone={due ? "amber" : "green"} />
         <Stat label="Paid to date" value={inr(paid)} />
-        <Stat label="Monthly rent" value={inr(s.seat.rate * s.seat.count)} note={`+ ${brand.gstRate * 100}% GST (CGST + SGST)`} />
+        <Stat label="Monthly rent" value={inr(s.seat.rate * s.seat.count)} note={`+ ${bill.defaultGst}% GST (${inter ? "IGST" : "CGST + SGST"})`} />
       </div>
       {!s.gstin && mode === "startup" && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Add your GSTIN in Profile & pitch deck so it is printed on your tax invoices.</p>}
       <Card title="Invoices" action={mode === "admin" && <Button size="sm" className="min-h-10" onClick={() => openEditor("new")}>+ Raise invoice</Button>}>
         <Table head={["Invoice", "Period", "Due", "Taxable", "GST", "Total", "Status", "Documents", ""]} rows={[...s.invoices].reverse().map((i) => {
-          const t = invoiceTotals(i.lines, brand.gstRate, i.discount);
+          const t = totalsFor(db.cms.billing, s, i);
           const st = shown(i);
           return [
             <button key="n" className="min-h-10 font-medium text-brand underline" onClick={() => setView(i.id)}>{i.no}</button>, i.period, fmtDate(i.due), inr(t.sub), inr(t.gst), <b key="t">{inr(t.total)}</b>, <Badge key="b">{st}</Badge>,
@@ -609,7 +612,7 @@ export function InvoicesSection({ s, mode }: P) {
               <p><span className="block text-xs text-slate-500">Issued · due</span>{fmtDate(viewing.issued)} · {fmtDate(viewing.due)}</p>
               <p><span className="block text-xs text-slate-500">Status</span><Badge>{shown(viewing)}</Badge>{viewing.paidOn && <span className="block text-xs text-slate-500">Paid {fmtDate(viewing.paidOn)} · {viewing.receiptNo}</span>}</p>
             </div>
-            <LineTable lines={viewing.lines} discount={viewing.discount} />
+            <LineTable lines={viewing.lines} discount={viewing.discount} defaultGst={bill.defaultGst} inter={isInter(bill, s, viewing)} />
             {viewing.notes && <p className="text-sm text-slate-600"><b>Notes:</b> {viewing.notes}</p>}
           </div>
         )}
@@ -617,7 +620,7 @@ export function InvoicesSection({ s, mode }: P) {
       <Modal open={!!pay} onClose={() => setPay(null)} title="Pay invoice">
         <div className="grid gap-3 text-sm">
           <p>Pay by UPI or bank transfer to <b>SRIIF</b>, then enter the transaction reference (UTR). SRIIF verifies it and issues the receipt.</p>
-          <div className="rounded-lg bg-surface p-3 text-xs">UPI: sriif@sbi · A/C 0000 0000 0000 · IFSC SBIN0000000 (demo)</div>
+          <div className="rounded-lg bg-surface p-3 text-xs">{bill.bank.account ? <>{bill.bank.upi && <>UPI: {bill.bank.upi} · </>}{bill.bank.name} · A/C {bill.bank.account} · IFSC {bill.bank.ifsc}{bill.bank.branch && <> · {bill.bank.branch}</>}</> : "Bank details will appear here once SRIIF adds them. Contact the SRIIF office for payment details."}</div>
           <Field label="UTR / transaction reference"><input className="field" value={utr} onChange={(e) => setUtr(e.target.value)} /></Field>
           <Button disabled={utr.trim().length < 6} onClick={() => { edit((x) => { x.invoices.find((z) => z.id === pay)!.utr = utr.trim(); }, "Submitted payment reference"); setPay(null); }}>Submit payment reference</Button>
         </div>
@@ -625,13 +628,13 @@ export function InvoicesSection({ s, mode }: P) {
       <Modal wide open={!!editing} onClose={() => setEditing(null)} title={editing === "new" ? "Raise invoice" : "Edit invoice"}>
         <div className="grid gap-3">
           <Field label="Billing period"><input className="field" value={period} onChange={(e) => setPeriod(e.target.value)} /></Field>
-          <LineEditor lines={lines} onChange={setLines} />
+          <LineEditor lines={lines} onChange={setLines} defaultGst={bill.defaultGst} inter={inter} />
           <Button disabled={lines.length === 0} onClick={() => {
             if (editing === "new") {
-              const n = String(Date.now()).slice(-4);
               const issued = today();
               const dueOn = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10);
-              edit((x) => { x.invoices.push({ id: uid(), no: `SRIIF/${new Date().getFullYear()}/${n}`, period, issued, due: dueOn, lines, status: "Due" }); }, `Raised invoice for ${period}`);
+              const no = nextInvoiceNo(db, bill, issued);
+              edit((x) => { x.invoices.push({ id: uid(), no, period, issued, due: dueOn, lines, status: "Due", pos: placeOfSupply(bill, s), buyerGstin: s.gstin || undefined }); }, `Raised invoice ${no} for ${period}`);
             } else {
               edit((x) => { const y = x.invoices.find((z) => z.id === editing)!; y.lines = lines; y.period = period; }, `Edited invoice for ${period}`);
             }

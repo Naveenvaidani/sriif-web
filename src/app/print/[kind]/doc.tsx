@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { asset, brand } from "@/lib/site";
-import { fmtDate, inr, invoiceTotals, today, useStore } from "@/lib/store";
+import { amountInWords, placeOfSupply, stateLabel } from "@/lib/gst";
+import { fmtDate, inr, today, totalsFor, useStore } from "@/lib/store";
 import type { Startup } from "@/lib/types";
 
 const FINANCIAL = new Set(["invoice", "receipt", "agreement", "offer", "impact"]);
@@ -97,7 +98,7 @@ function Doc() {
           <p className="mt-4">Dear {team[0]?.name ?? "Founder"},</p>
           <p className="mt-2">We are pleased to offer <b>{s.name}</b> admission to the <b>{s.program}</b> programme of {brand.fullName}, as part of <b>{s.cohort}</b>, starting <b>{fmtDate(s.onboardedOn)}</b>.</p>
           <H>Terms</H>
-          <KV rows={[["Space", `${s.seat.type} × ${s.seat.count}`], ["Rent", `${inr(s.seat.rate)} per seat per month + GST @ ${brand.gstRate * 100}%`], ["Duration", s.program === "Pre-Incubation" ? "3 months" : "6 months, extendable on review"], ["Equity", s.equityTaken ? "As per the incubation agreement" : "Not applicable"], ["Reporting", "Quarterly progress report and annual review"]]} />
+          <KV rows={[["Space", `${s.seat.type} × ${s.seat.count}`], ["Rent", `${inr(s.seat.rate)} per seat per month + GST @ ${db.cms.billing.defaultGst}%`], ["Duration", s.program === "Pre-Incubation" ? "3 months" : "6 months, extendable on review"], ["Equity", s.equityTaken ? "As per the incubation agreement" : "Not applicable"], ["Reporting", "Quarterly progress report and annual review"]]} />
           <p className="mt-4">This offer is subject to signing the Incubation Agreement and NDA and submitting the mandatory documents within 30 days.</p>
           <Sign />
         </Sheet>
@@ -119,21 +120,51 @@ function Doc() {
       const i = s.invoices.find((x) => x.id === q.get("iid"));
       if (!i) return <p className="p-10">Invoice not found.</p>;
       if (kind === "receipt" && i.status !== "Paid") return <p className="p-10">Receipt is issued after payment is verified.</p>;
-      const t = invoiceTotals(i.lines, brand.gstRate, i.discount);
+      const b = db.cms.billing;
+      const pos = placeOfSupply(b, s, i);
+      const t = totalsFor(b, s, i);
+      const buyer = i.buyerGstin ?? s.gstin;
+      const rate = (l: { gst?: number }) => l.gst ?? b.defaultGst;
+      const tax = t.byRate.filter((r) => r.rate > 0);
       return (
         <Sheet title={kind === "invoice" ? "Tax invoice" : "Payment receipt"} sub={kind === "invoice" ? `${i.no} · ${i.title || i.period}` : `${i.receiptNo} · against ${i.no}`}>
-          <KV rows={[["Supplier", `${brand.fullName}, ${brand.address}`], ["Billed to", `${s.name}, ${s.regAddress}`], ["Recipient GSTIN", s.gstin || "Unregistered"], ["Place of supply", "Tamil Nadu (33)"], ["Issued", fmtDate(i.issued)], ["Due", fmtDate(i.due)], ...(kind === "receipt" ? [["Paid on", fmtDate(i.paidOn)], ["Reference (UTR)", i.utr ?? "—"]] as [string, string][] : [])]} />
-          <table className="mt-6 w-full text-sm"><thead><tr className="border-b-2 text-left"><th className="py-1">Description</th><th className="py-1">SAC</th><th className="py-1 text-right">Qty</th><th className="py-1 text-right">Rate</th><th className="py-1 text-right">Amount</th></tr></thead>
+          {!b.gstin && <p className="no-print mb-4 rounded bg-amber-50 p-3 text-sm text-amber-900">SRIIF GSTIN is not set. An admin must add it in Billing → Settings before this is a valid tax invoice.</p>}
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="rounded border border-slate-200 p-3">
+              <p className="text-xs font-semibold uppercase text-slate-500">Supplier</p>
+              <p className="font-semibold">{b.legalName}</p><p>{b.address}</p>
+              <p>GSTIN: <b>{b.gstin || "—"}</b>{b.pan && <> · PAN: {b.pan}</>}</p>
+              <p>State: {stateLabel(b.state)}</p>
+            </div>
+            <div className="rounded border border-slate-200 p-3">
+              <p className="text-xs font-semibold uppercase text-slate-500">Billed to</p>
+              <p className="font-semibold">{s.name}</p><p>{s.regAddress}</p>
+              <p>GSTIN: <b>{buyer || "Unregistered"}</b></p>
+              <p>Place of supply: {stateLabel(pos)}</p>
+            </div>
+          </div>
+          <KV rows={[["Invoice no.", i.no], ["Invoice date", fmtDate(i.issued)], ["Due date", fmtDate(i.due)], ["Reverse charge", b.reverseCharge ? "Yes" : "No"], ...(kind === "receipt" ? [["Paid on", fmtDate(i.paidOn)], ["Reference (UTR)", i.utr ?? "—"]] as [string, string][] : [])]} />
+          <table className="mt-6 w-full text-sm"><thead><tr className="border-b-2 text-left"><th className="py-1">#</th><th className="py-1">Description</th><th className="py-1">SAC</th><th className="py-1 text-right">Qty</th><th className="py-1 text-right">Rate</th><th className="py-1 text-right">GST</th><th className="py-1 text-right">Taxable value</th></tr></thead>
             <tbody>
-              {i.lines.map((l, k) => <tr key={k} className="border-b"><td className="py-1">{l.label}</td><td className="py-1">{l.sac ?? "—"}</td><td className="py-1 text-right">{l.qty ?? 1}</td><td className="py-1 text-right">{inr(l.rate ?? l.amount)}</td><td className="py-1 text-right">{inr(l.amount)}</td></tr>)}
-              {t.discount > 0 && <tr><td colSpan={4} className="py-1 text-right">Less: discount</td><td className="py-1 text-right">−{inr(t.discount)}</td></tr>}
-              <tr><td colSpan={4} className="py-1 text-right">Taxable value</td><td className="py-1 text-right">{inr(t.sub)}</td></tr>
-              <tr><td colSpan={4} className="py-1 text-right">CGST @ {brand.gstRate * 50}%</td><td className="py-1 text-right">{inr(t.cgst)}</td></tr>
-              <tr><td colSpan={4} className="py-1 text-right">SGST @ {brand.gstRate * 50}%</td><td className="py-1 text-right">{inr(t.sgst)}</td></tr>
-              <tr className="font-bold"><td colSpan={4} className="py-1 text-right">{kind === "invoice" ? "Total payable" : "Amount received"}</td><td className="py-1 text-right">{inr(t.total)}</td></tr>
+              {i.lines.map((l, k) => <tr key={k} className="border-b"><td className="py-1">{k + 1}</td><td className="py-1">{l.label}</td><td className="py-1">{l.sac ?? "—"}</td><td className="py-1 text-right">{l.qty ?? 1}</td><td className="py-1 text-right">{inr(l.rate ?? l.amount)}</td><td className="py-1 text-right">{rate(l) ? `${rate(l)}%` : "Exempt"}</td><td className="py-1 text-right">{inr(l.amount)}</td></tr>)}
+              {t.discount > 0 && <tr><td colSpan={6} className="py-1 text-right">Less: discount</td><td className="py-1 text-right">−{inr(t.discount)}</td></tr>}
+              <tr><td colSpan={6} className="py-1 text-right">Taxable value</td><td className="py-1 text-right">{inr(t.sub)}</td></tr>
+              {tax.flatMap((r) => t.inter
+                ? [<tr key={`i${r.rate}`}><td colSpan={6} className="py-1 text-right">IGST @ {r.rate}%</td><td className="py-1 text-right">{inr(r.igst)}</td></tr>]
+                : [<tr key={`c${r.rate}`}><td colSpan={6} className="py-1 text-right">CGST @ {r.rate / 2}%</td><td className="py-1 text-right">{inr(r.cgst)}</td></tr>,
+                   <tr key={`s${r.rate}`}><td colSpan={6} className="py-1 text-right">SGST @ {r.rate / 2}%</td><td className="py-1 text-right">{inr(r.sgst)}</td></tr>])}
+              <tr className="font-bold"><td colSpan={6} className="py-1 text-right">{kind === "invoice" ? "Total payable" : "Amount received"}</td><td className="py-1 text-right">{inr(t.total)}</td></tr>
             </tbody></table>
+          <p className="mt-2 text-sm"><b>Amount in words:</b> {amountInWords(t.total)}</p>
+          {tax.length > 0 && (
+            <table className="mt-4 w-full text-xs"><thead><tr className="border-b text-left"><th className="py-1">GST rate</th><th className="py-1 text-right">Taxable value</th>{t.inter ? <th className="py-1 text-right">IGST</th> : <><th className="py-1 text-right">CGST</th><th className="py-1 text-right">SGST</th></>}<th className="py-1 text-right">Total tax</th></tr></thead>
+              <tbody>{t.byRate.map((r) => <tr key={r.rate} className="border-b"><td className="py-1">{r.rate ? `${r.rate}%` : "Exempt"}</td><td className="py-1 text-right">{inr(r.taxable)}</td>{t.inter ? <td className="py-1 text-right">{inr(r.igst)}</td> : <><td className="py-1 text-right">{inr(r.cgst)}</td><td className="py-1 text-right">{inr(r.sgst)}</td></>}<td className="py-1 text-right">{inr(r.cgst + r.sgst + r.igst)}</td></tr>)}</tbody></table>
+          )}
           {i.notes && <p className="mt-3 text-sm"><b>Notes:</b> {i.notes}</p>}
+          {kind === "invoice" && b.bank.account && <p className="mt-3 text-sm"><b>Pay to:</b> {b.bank.name} · A/C {b.bank.account} · IFSC {b.bank.ifsc}{b.bank.branch && ` · ${b.bank.branch}`}{b.bank.upi && ` · UPI ${b.bank.upi}`}</p>}
+          {kind === "invoice" && b.terms && <p className="mt-1 text-xs text-slate-600">{b.terms}</p>}
           {kind === "receipt" && <p className="mt-8 text-center text-lg font-bold text-emerald-700">PAID</p>}
+          <div className="mt-12 text-right text-sm">For {b.legalName}<br /><br /><br />Authorised signatory</div>
         </Sheet>
       );
     }

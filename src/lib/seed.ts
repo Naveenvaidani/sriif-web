@@ -118,8 +118,8 @@ const careloop: Startup = {
     { id: "b2", facility: "Instrument Facility (wet lab)", date: "2026-12-08", slot: "14:00–17:00", purpose: "Sensor calibration", status: "Pending" },
   ],
   invoices: [
-    { id: "i1", no: "SRIIF/2026/0101", period: "Oct 2026", issued: "2026-10-01", due: "2026-10-10", lines: [{ label: "Dedicated desk", sac: "997212", qty: 3, rate: 3000, amount: 9000 }, { label: "Lab usage (hours)", sac: "998346", qty: 6, rate: 300, amount: 1800 }], status: "Paid", paidOn: "2026-10-08", receiptNo: "RCPT-0101", utr: "UTR88213" },
-    { id: "i2", no: "SRIIF/2026/0134", period: "Nov 2026", issued: "2026-11-01", due: "2026-11-10", lines: [{ label: "Dedicated desk", sac: "997212", qty: 3, rate: 3000, amount: 9000 }], status: "Due" },
+    { id: "i1", no: "SRIIF/26-27/0101", period: "Oct 2026", issued: "2026-10-01", due: "2026-10-10", lines: [{ label: "Dedicated desk", sac: "997212", qty: 3, rate: 3000, amount: 9000 }, { label: "Lab usage (hours)", sac: "998346", qty: 6, rate: 300, amount: 1800 }], status: "Paid", paidOn: "2026-10-08", receiptNo: "RCPT-0101", utr: "UTR88213" },
+    { id: "i2", no: "SRIIF/26-27/0134", period: "Nov 2026", issued: "2026-11-01", due: "2026-11-10", lines: [{ label: "Dedicated desk", sac: "997212", qty: 3, rate: 3000, amount: 9000 }], status: "Due" },
   ],
   memberRequests: [
     {
@@ -163,7 +163,7 @@ const greenleaf: Startup = {
   ],
   meetings: [],
   bookings: [{ id: "b9", facility: "Instrumentation lab", date: "2026-12-02", slot: "14:00–17:00", purpose: "Sensor casing tests", status: "Pending" }],
-  invoices: [{ id: "i9", no: "SRIIF/2026/0135", period: "Nov 2026", issued: "2026-11-01", due: "2026-11-10", lines: [{ label: "Hot desk", sac: "997212", qty: 1, rate: 2000, amount: 2000 }], status: "Due" }],
+  invoices: [{ id: "i9", no: "SRIIF/26-27/0135", period: "Nov 2026", issued: "2026-11-01", due: "2026-11-10", lines: [{ label: "Hot desk", sac: "997212", qty: 1, rate: 2000, amount: 2000 }], status: "Due" }],
   memberRequests: [],
 };
 
@@ -256,6 +256,13 @@ const cms: Cms = {
     { id: "sc8", name: "RoboCart", sector: "Robotics", desc: "Warehouse automation robots.", year: "2023", stage: "Early revenue", logo: "", website: "https://robocart.example.in", show: true },
     { id: "sc9", name: "BioHarvest", sector: "AgriTech", desc: "Bio-fertiliser from agri waste.", year: "2022", stage: "Graduated", logo: "", website: "https://bioharvest.example.in", show: true },
   ],
+  // GSTIN, PAN and bank details are blank until an admin fills them in Billing → Settings.
+  billing: {
+    legalName: "Sri Ramachandra Innovation Incubation Foundation", gstin: "", pan: "", state: "33",
+    address: "SRIIF, Dental Basement, Sri Ramachandra Institute of Higher Education and Research, Porur, Chennai – 600116",
+    prefix: "SRIIF", defaultGst: 18, reverseCharge: false, terms: "Payment due within 10 days of the invoice date.",
+    bank: { name: "", account: "", ifsc: "", branch: "", upi: "" },
+  },
 };
 
 export const seed: DB = {

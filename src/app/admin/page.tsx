@@ -8,7 +8,7 @@ import { Badge, Button, Card, cx, Field, PageTitle, Table } from "@/components/u
 import { downloadCsv } from "@/lib/export";
 import { DOC_TYPES, SECTORS } from "@/lib/seed";
 import { brand } from "@/lib/site";
-import { fmtDate, inr, invoiceTotals, upcomingEvents, useStore } from "@/lib/store";
+import { fmtDate, inr, invoiceTotals, totalsFor, upcomingEvents, useStore } from "@/lib/store";
 import type { Startup } from "@/lib/types";
 
 const short = (v: number) => (v >= 1e7 ? `₹${(v / 1e7).toFixed(1)} Cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)} L` : inr(v));
@@ -90,7 +90,7 @@ export default function AdminHome() {
   const fundByType = Object.entries(funds.reduce<Record<string, number>>((a, { x }) => ({ ...a, [x.type]: (a[x.type] ?? 0) + x.amount }), {})).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
   const program = (["Pre-Incubation", "Incubation"] as const).map((p) => ({ label: p, value: list.filter((s) => s.program === p).length }));
   const sector = Object.entries(list.flatMap((s) => s.sectors).reduce<Record<string, number>>((a, x) => ({ ...a, [x]: (a[x] ?? 0) + 1 }), {})).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
-  const invs = list.flatMap((s) => s.invoices.filter((i) => i.status !== "Cancelled").map((i) => ({ s, i, t: invoiceTotals(i.lines, brand.gstRate, i.discount).total })));
+  const invs = list.flatMap((s) => s.invoices.filter((i) => i.status !== "Cancelled").map((i) => ({ s, i, t: totalsFor(db.cms.billing, s, i).total })));
   const billed = invs.reduce((a, x) => a + x.t, 0);
   const collected = invs.filter((x) => x.i.status === "Paid").reduce((a, x) => a + x.t, 0);
   const overdue = invs.filter((x) => x.i.status === "Due" && x.i.due < day);

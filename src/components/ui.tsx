@@ -65,12 +65,12 @@ export function Badge({ children, tone }: { children: ReactNode; tone?: keyof ty
   return <span className={cx("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", badgeTones[t])}>{children}</span>;
 }
 
-export function Field({ label, children, hint, className }: { label: string; children: ReactNode; hint?: string; className?: string }) {
+export function Field({ label, children, hint, error, className }: { label: string; children: ReactNode; hint?: string; error?: string; className?: string }) {
   return (
     <label className={cx("block text-sm", className)}>
       <span className="mb-1 block font-medium text-slate-700">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+      {error ? <span role="alert" className="mt-1 block text-xs text-red-700">{error}</span> : hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
   );
 }

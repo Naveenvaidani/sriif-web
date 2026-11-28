@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { BarList, Columns, Donut, MultiLine } from "@/components/charts";
 import { Button, Card, PageTitle } from "@/components/ui";
 import { brand } from "@/lib/site";
-import { inr, invoiceTotals, MONTHS, useStore } from "@/lib/store";
+import { inr, invoiceTotals, totalsFor, MONTHS, useStore } from "@/lib/store";
 
 const short = (v: number) => (v >= 1e7 ? `₹${(v / 1e7).toFixed(1)}Cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L` : v >= 1e3 ? `₹${Math.round(v / 1e3)}k` : inr(v));
 const qKey = (p: string) => `${p.slice(3)}-${p[1]}`;
@@ -32,7 +32,7 @@ export default function Insights() {
   const periods = Array.from(new Set(S.flatMap((s) => s.reports.map((r) => r.period)))).sort((a, b) => qKey(a).localeCompare(qKey(b)));
   const sumQ = (f: "revenue" | "users" | "pilots" | "partnerships") => periods.map((p) => S.reduce((a, s) => a + (s.reports.find((r) => r.period === p)?.[f] ?? 0), 0));
   const funds = S.flatMap((s) => s.funding.map((f) => ({ s, f })));
-  const invs = S.flatMap((s) => s.invoices.map((i) => ({ s, i, t: invoiceTotals(i.lines, brand.gstRate, i.discount).total })));
+  const invs = S.flatMap((s) => s.invoices.map((i) => ({ s, i, t: totalsFor(db.cms.billing, s, i).total })));
   const invState = (i: (typeof invs)[number]["i"]) => (i.status === "Due" ? (i.due < day ? "Overdue" : "Due") : i.status);
   const billPeriods = Array.from(new Set(invs.map((x) => x.i.issued.slice(0, 7)))).sort();
   const billLabel = (m: string) => `${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(2, 4)}`;

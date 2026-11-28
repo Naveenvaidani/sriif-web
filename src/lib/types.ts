@@ -114,7 +114,14 @@ export type Booking = {
 export type FacilityBlock = { id: string; facility: string; date: string; slot: string; kind: "Blocked" | "External event" | "Maintenance"; reason: string };
 
 /** amount = qty x rate (pre-tax). sac = GST service accounting code. */
-export type InvoiceLine = { label: string; amount: number; sac?: string; qty?: number; rate?: number };
+export type InvoiceLine = { label: string; amount: number; sac?: string; qty?: number; rate?: number; gst?: number /* GST % for this line; default from Billing */ };
+
+/** SRIIF's GST registration and invoice settings, edited by admins in Billing → Settings. */
+export type Billing = {
+  legalName: string; gstin: string; pan: string; state: string /* GST state code, e.g. "33" */; address: string;
+  prefix: string; defaultGst: number; reverseCharge: boolean; terms: string;
+  bank: { name: string; account: string; ifsc: string; branch: string; upi: string };
+};
 
 export type Invoice = {
   id: string;
@@ -133,6 +140,9 @@ export type Invoice = {
   paidOn?: string;
   receiptNo?: string;
   utr?: string; // payment reference sent by startup, verified by admin
+  /** Fixed when raised: place of supply (state code) and the buyer GSTIN at that time. */
+  pos?: string;
+  buyerGstin?: string;
 };
 
 export type Startup = {
@@ -250,7 +260,7 @@ export type Social = { linkedin: string; x: string; instagram: string; youtube: 
 export type Slide = { id: string; title: string; sub: string; img: string; ctaLabel: string; ctaHref: string; show: boolean };
 /** Startup shown on the home page; clicking opens its own website. */
 export type Showcase = { id: string; name: string; sector: string; desc: string; stage: string; year: string; logo: string; website: string; show: boolean };
-export type Cms = { popup: Popup; kpis: Kpi[]; events: SiteEvent[]; gallery: GalleryItem[]; testimonials: Testimonial[]; board: Person[]; social: Social; slides: Slide[]; showcase: Showcase[] };
+export type Cms = { popup: Popup; kpis: Kpi[]; events: SiteEvent[]; gallery: GalleryItem[]; testimonials: Testimonial[]; board: Person[]; social: Social; slides: Slide[]; showcase: Showcase[]; billing: Billing };
 export type AuditEntry = { at: string; by: string; action: string };
 
 export type DB = {
