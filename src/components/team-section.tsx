@@ -180,7 +180,7 @@ export function TeamSection({ s, mode }: { s: Startup; mode: Mode }) {
         }}>
           <Field label="Name"><input className="field" required {...bind("name")} /></Field>
           <Field label="Designation"><input className="field" required {...bind("designation")} /></Field>
-          <Field label="Email (login ID)"><input className="field" type="email" required {...bind("email")} />{emailTaken && <span className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600">This email already has an account.</span>}</Field>
+          <Field label="Email (login ID)"><input className="field" type="email" required {...bind("email")} />{emailTaken && <span role="alert" className="mt-1 block text-xs text-red-700">This email already has an account.</span>}</Field>
           <Field label="Mobile"><input className="field" type="tel" pattern="[6-9][0-9]{9}" required {...bind("phone")} /></Field>
           <Button type="submit" disabled={emailTaken}>Add & send login invite</Button>
           <p className="text-xs text-slate-500">The member uploads KYC after first login; you verify it here.</p>
