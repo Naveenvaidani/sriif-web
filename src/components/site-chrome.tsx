@@ -12,10 +12,10 @@ import { cx, LinkButton } from "./ui";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-3">
+    <Link href="/" className="flex min-w-0 items-center gap-3 xl:shrink-0">
       <Image src={asset("/img/logo-sm.png")} alt="" width={44} height={44} className="shrink-0 rounded-full bg-white" priority />
       <span className="min-w-0 leading-tight">
-        <span className={cx("block max-w-[15rem] text-[15px] font-extrabold sm:max-w-none sm:text-base xl:max-w-[15rem] 2xl:max-w-none", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
+        <span className={cx("block max-w-[15rem] text-[15px] font-extrabold sm:max-w-none sm:text-base xl:w-[15.5rem] xl:max-w-none", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
       </span>
     </Link>
   );
@@ -50,13 +50,13 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className={cx("sticky top-0 z-40 border-b bg-white/95 backdrop-blur transition-shadow", scrolled ? "border-slate-200 shadow-sm" : "border-transparent")}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+    <header className={cx("sticky top-0 z-40 border-b bg-white transition-shadow", scrolled ? "border-slate-200 shadow-sm" : "border-transparent")}>
+      <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-4 px-4 py-3">
         <Logo />
         <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
           {nav.map((n) => (
             <div key={n.label} className="group relative">
-              <Link href={n.href} className={cx("flex min-h-11 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-sm font-medium transition-colors hover:bg-slate-100", (path === n.href || (n.href !== "/" && path.startsWith(n.href))) ? "text-brand" : "text-slate-700")}>
+              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex min-h-11 items-center gap-1 whitespace-nowrap rounded-md px-2 text-sm font-semibold 2xl:px-3 2xl:text-[15px] transition-colors hover:bg-slate-100 hover:text-brand", (path === n.href || (n.href !== "/" && path.startsWith(n.href))) ? "text-brand after:absolute after:inset-x-2 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-accent" : "text-slate-800")}>
                 {n.label}{n.children && <ChevronDown size={14} className="transition group-hover:rotate-180" aria-hidden />}
               </Link>
               {n.children && (
