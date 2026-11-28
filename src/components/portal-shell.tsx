@@ -78,6 +78,8 @@ export function PortalShell({ role, nav, children }: { role: Role; nav: NavItem[
       <div className="flex flex-1 items-center justify-center p-10" role="status" aria-live="polite">
         <span className="h-8 w-8 animate-spin rounded-full border-4 border-brand/20 border-t-brand" aria-hidden />
         <span className="sr-only">Loading portal</span>
+        {/* Rendered but hidden so Next.js can validate instant navigation; real data arrives only after sign-in. */}
+        <div hidden>{children}</div>
       </div>
     );
   }
