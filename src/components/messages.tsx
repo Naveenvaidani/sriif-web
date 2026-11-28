@@ -27,7 +27,8 @@ export function Thread({ startupId, mode }: { startupId: string; mode: "startup"
   };
 
   return (
-    <div className="flex h-[32rem] flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="flex h-[32rem] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {mode === "admin" && <p className="border-b border-slate-200 px-5 py-3 font-semibold text-slate-900">{db.startups.find((x) => x.id === startupId)?.name}</p>}
       <div className="flex-1 space-y-3 overflow-y-auto p-5" aria-live="polite">
         {msgs.length === 0 && <Empty>No messages yet. Start the conversation below.</Empty>}
         {msgs.map((m) => {
@@ -67,11 +68,11 @@ export function MessageConsole() {
   return (
     <div className="grid gap-6">
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-        <ul className="grid content-start gap-2" aria-label="Startup threads">
+        <ul className="grid min-w-0 content-start gap-2 lg:max-h-[34rem] lg:overflow-y-auto" aria-label="Startup threads">
           {rows.map(({ s, last, unread }) => (
-            <li key={s.id}>
-              <button onClick={() => setSel(s.id)} aria-current={sel === s.id} className={cx("w-full rounded-xl border p-3 text-left transition", sel === s.id ? "border-brand bg-brand-50" : "border-slate-200 bg-white hover:border-brand")}>
-                <span className="flex items-center justify-between gap-2"><b className="truncate text-sm text-slate-900">{s.name}</b>{unread > 0 && <span className="min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-bold leading-5 text-brand-dark" aria-label={`${unread} unread`}>{unread}</span>}</span>
+            <li key={s.id} className="min-w-0">
+              <button onClick={() => setSel(s.id)} aria-current={sel === s.id} className={cx("block w-full min-w-0 rounded-xl border p-3 text-left transition", sel === s.id ? "border-brand bg-brand-50" : "border-slate-200 bg-white hover:border-brand")}>
+                <span className="flex items-center justify-between gap-2"><b className="min-w-0 truncate text-sm text-slate-900">{s.name}</b>{unread > 0 && <span className="min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-bold leading-5 text-brand-dark" aria-label={`${unread} unread`}>{unread}</span>}</span>
                 <span className="mt-0.5 block truncate text-xs text-slate-500">{last ? `${last.by}: ${last.text}` : "No messages yet"}</span>
               </button>
             </li>

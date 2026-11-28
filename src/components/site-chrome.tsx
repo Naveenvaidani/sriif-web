@@ -151,7 +151,7 @@ export function SiteFooter() {
         </div>
         {FOOT.map(([h, items]) => (
           <div key={h}>
-            <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{h}</h4>
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{h}</h2>
             {items.map(([l, href]) => <Link key={href} href={href} className="block py-1.5 text-sm hover:text-white">{l}</Link>)}
           </div>
         ))}
@@ -159,7 +159,7 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/60">
           <span>© {brand.fullName}</span>
-          <a href={links.aboutSriic} target="_blank" rel="noreferrer" className="hover:text-white">SRIHER – About SRIIC</a>
+          <a href={links.aboutSriic} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">SRIHER – About SRIIC</a>
         </div>
       </div>
     </footer>

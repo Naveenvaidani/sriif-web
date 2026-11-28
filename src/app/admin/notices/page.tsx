@@ -18,7 +18,7 @@ export default function Notices() {
         </form>
       </Card>
       <Card title="Posted" className="mt-6">
-        <Table head={["Date", "Notice", ""]} rows={db.notices.map((n) => [fmtDate(n.date), <span key="n"><b>{n.title}</b><br />{n.body}</span>, <button key="d" className="text-xs text-red-600" onClick={() => update((d) => { d.notices = d.notices.filter((x) => x.id !== n.id); }, `Removed notice: ${n.title}`)}>Remove</button>])} />
+        <Table head={["Date", "Notice", ""]} rows={db.notices.map((n) => [fmtDate(n.date), <span key="n"><b>{n.title}</b><br />{n.body}</span>, <button key="d" className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600" onClick={() => { if (confirm(`Delete notice "${n.title}"?`)) update((d) => { d.notices = d.notices.filter((x) => x.id !== n.id); }, `Removed notice: ${n.title}`); }}>Remove</button>])} />
       </Card>
     </>
   );

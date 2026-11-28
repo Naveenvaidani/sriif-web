@@ -199,8 +199,8 @@ function InvoiceList({ day, onEdit }: { day: string; onEdit: (d: Partial<Draft>)
             {view.i.notes && <p className="text-slate-600"><b>Notes:</b> {view.i.notes}</p>}
             {(view.i.payments?.length ?? 0) > 0 && <Table head={["Received", "Mode", "Reference", "Amount"]} rows={view.i.payments!.map((p) => [fmtDate(p.on), p.mode, p.ref, inr(p.amount)])} />}
             <div className="flex flex-wrap gap-3">
-              <Link className="text-brand underline" href={`/print/invoice?sid=${view.s.id}&iid=${view.i.id}`} target="_blank">Invoice PDF</Link>
-              {view.i.status === "Paid" && <Link className="text-brand underline" href={`/print/receipt?sid=${view.s.id}&iid=${view.i.id}`} target="_blank">Receipt PDF</Link>}
+              <Link className="inline-flex min-h-10 items-center text-brand underline" href={`/print/invoice?sid=${view.s.id}&iid=${view.i.id}`} target="_blank">Invoice PDF</Link>
+              {view.i.status === "Paid" && <Link className="inline-flex min-h-10 items-center text-brand underline" href={`/print/receipt?sid=${view.s.id}&iid=${view.i.id}`} target="_blank">Receipt PDF</Link>}
               <Link className="text-brand underline" href={`/admin/startups/view?id=${view.s.id}&tab=invoices`}>Startup billing</Link>
             </div>
           </div>

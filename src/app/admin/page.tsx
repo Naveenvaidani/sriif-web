@@ -136,7 +136,7 @@ export default function AdminHome() {
       <Highlights items={highlights} />
 
       <Card className="no-print mt-6" title="Filters" action={filtered && <Button size="sm" variant="ghost" onClick={() => setF(NONE)}><RotateCcw size={16} aria-hidden />Clear</Button>}>
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Sel label="Program" value={f.program} options={["Pre-Incubation", "Incubation"]} onChange={set("program")} />
           <Sel label="Cohort" value={f.cohort} options={cohorts} onChange={set("cohort")} />
           <Sel label="Sector" value={f.sector} options={SECTORS} onChange={set("sector")} />
@@ -182,10 +182,10 @@ export default function AdminHome() {
 
       <h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wider text-slate-500">Needs attention</h2>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Open tickets" action={<Link className="text-sm text-brand underline" href="/admin/tickets">All tickets</Link>}>
+        <Card title="Open tickets" action={<Link className="inline-flex min-h-10 items-center text-sm text-brand underline" href="/admin/tickets">All tickets</Link>}>
           <Table head={["Ticket", "Startup", "Status"]} rows={openT.map((t) => [<span key="t">{t.no}<br /><span className="text-xs text-slate-500">{t.subject}</span></span>, db.startups.find((s) => s.id === t.startupId)?.name, <Badge key="b">{t.status}</Badge>])} empty="No open tickets." />
         </Card>
-        <Card title="Overdue invoices" action={<Link className="text-sm text-brand underline" href="/admin/billing">Billing</Link>}>
+        <Card title="Overdue invoices" action={<Link className="inline-flex min-h-10 items-center text-sm text-brand underline" href="/admin/billing">Billing</Link>}>
           <Table head={["Startup", "Invoice", "Due", "Amount"]} rows={overdue.map(({ s, i, t }) => [s.name, i.no, fmtDate(i.due), inr(t)])} empty="Nothing overdue." />
         </Card>
         <Card title={`Missing ${usedPeriods.at(-1) ?? ""} progress review`}>

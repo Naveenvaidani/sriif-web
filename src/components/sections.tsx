@@ -54,7 +54,7 @@ export function Hero() {
         <div className="absolute inset-x-0 bottom-5 mx-auto flex max-w-7xl items-center gap-3 px-4">
           <button onClick={() => go(-1)} aria-label="Previous slide" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronLeft size={20} aria-hidden /></button>
           <div className="flex gap-2">
-            {slides.map((s, k) => <button key={s.id} onClick={() => setI(k)} aria-label={`Go to slide ${k + 1}`} aria-current={k === cur} className="flex h-11 items-center"><span className={cx("block h-1.5 rounded-full transition-all", k === cur ? "w-10 bg-accent" : "w-5 bg-white/40")} /></button>)}
+            {slides.map((s, k) => <button key={s.id} onClick={() => setI(k)} aria-label={`Go to slide ${k + 1}`} aria-current={k === cur} className="flex h-11 min-w-8 items-center justify-center"><span className={cx("block h-1.5 rounded-full transition-all", k === cur ? "w-10 bg-accent" : "w-5 bg-white/40")} /></button>)}
           </div>
           <button onClick={() => go(1)} aria-label="Next slide" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronRight size={20} aria-hidden /></button>
           <button onClick={() => setPaused((v) => !v)} aria-label={paused ? "Play slides" : "Pause slides"} className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}</button>

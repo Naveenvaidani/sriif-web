@@ -198,7 +198,7 @@ export function FaqBlock({ preview }: { preview?: boolean }) {
             </details>
           ))}
         </div>
-        {preview && <p className="mt-6 text-center"><Link href="/faq" className="inline-flex items-center gap-1 font-semibold text-brand underline">All FAQs<ArrowRight size={16} aria-hidden /></Link></p>}
+        {preview && <p className="mt-6 text-center"><Link href="/faq" className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand underline">All FAQs<ArrowRight size={16} aria-hidden /></Link></p>}
       </Container>
     </div>
   );

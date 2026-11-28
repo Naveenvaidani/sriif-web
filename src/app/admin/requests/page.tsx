@@ -26,7 +26,7 @@ export default function Requests() {
           r.status === "New" || r.status === "In review" ? (
             <span key="a" className="flex flex-col gap-1">
               {r.status === "New" && <Button size="sm" variant="outline" onClick={() => setStatus(r.id, "In review")}>Start review</Button>}
-              <Link href={`/admin/onboard?req=${r.id}`} className="rounded-lg bg-brand px-3 py-1.5 text-center text-xs font-semibold text-white">Onboard</Link>
+              <Link href={`/admin/onboard?req=${r.id}`} className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white">Onboard</Link>
               <Button size="sm" variant="ghost" onClick={() => setStatus(r.id, "Declined")}>Decline</Button>
             </span>
           ) : null,

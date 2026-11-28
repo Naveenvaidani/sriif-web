@@ -48,7 +48,7 @@ export function Tickets({ mode }: { mode: "startup" | "admin" }) {
       <div className="grid content-start gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex rounded-lg bg-slate-100 p-1 text-xs">
-            {(["Active", "All"] as const).map((x) => <button key={x} onClick={() => setFilter(x)} className={cx("rounded-md px-3 py-1", filter === x && "bg-white font-semibold shadow-sm")}>{x}</button>)}
+            {(["Active", "All"] as const).map((x) => <button key={x} aria-pressed={filter === x} onClick={() => setFilter(x)} className={cx("min-h-9 rounded-md px-3 py-1", filter === x && "bg-white font-semibold shadow-sm")}>{x}</button>)}
           </div>
           {mode === "startup" && <Button size="sm" onClick={() => setOpen(true)}>+ Raise ticket</Button>}
         </div>

@@ -72,7 +72,7 @@ function Onboard({ reqId }: { reqId: string | null }) {
             <Field label="Startup email"><input className="field" type="email" value={s.email} onChange={(e) => setS({ ...s, email: e.target.value })} /></Field>
             <div className="md:col-span-2">
               <p className="mb-1 text-sm font-medium text-slate-700">Sectors</p>
-              <div className="flex flex-wrap gap-2">{SECTORS.map((t) => { const on = s.sectors.includes(t); return <button type="button" key={t} onClick={() => setS({ ...s, sectors: on ? s.sectors.filter((x) => x !== t) : [...s.sectors, t] })} className={`rounded-full px-3 py-1 text-xs ring-1 ${on ? "bg-brand text-white ring-brand" : "ring-slate-300"}`}>{t}</button>; })}</div>
+              <div className="flex flex-wrap gap-2">{SECTORS.map((t) => { const on = s.sectors.includes(t); return <button type="button" key={t} onClick={() => setS({ ...s, sectors: on ? s.sectors.filter((x) => x !== t) : [...s.sectors, t] })} className={`inline-flex min-h-10 items-center rounded-full px-3 py-1 text-xs ring-1 ${on ? "bg-brand text-white ring-brand" : "ring-slate-300"}`}>{t}</button>; })}</div>
             </div>
           </div>
         </Card>
@@ -88,17 +88,17 @@ function Onboard({ reqId }: { reqId: string | null }) {
           <div className="grid gap-3">
             {team.map((m, i) => (
               <div key={i} className="grid gap-2 md:grid-cols-[1fr_1fr_1fr_140px_auto]">
-                <input className="field" placeholder="Name" value={m.name} onChange={(e) => setTeam(team.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
-                <input className="field" placeholder="Designation" value={m.designation} onChange={(e) => setTeam(team.map((x, j) => j === i ? { ...x, designation: e.target.value } : x))} />
-                <input className="field" placeholder="Email (login)" type="email" value={m.email} onChange={(e) => setTeam(team.map((x, j) => j === i ? { ...x, email: e.target.value } : x))} />
-                <input className="field" placeholder="Mobile" value={m.phone} onChange={(e) => setTeam(team.map((x, j) => j === i ? { ...x, phone: e.target.value } : x))} />
-                <button className="text-xs text-red-600" onClick={() => setTeam(team.filter((_, j) => j !== i))}>Remove</button>
+                <input className="field" aria-label={`Member ${i + 1} name`} placeholder="Name" value={m.name} onChange={(e) => setTeam(team.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+                <input className="field" aria-label={`Member ${i + 1} designation`} placeholder="Designation" value={m.designation} onChange={(e) => setTeam(team.map((x, j) => j === i ? { ...x, designation: e.target.value } : x))} />
+                <input className="field" aria-label={`Member ${i + 1} email (login)`} placeholder="Email (login)" type="email" autoComplete="off" value={m.email} onChange={(e) => setTeam(team.map((x, j) => j === i ? { ...x, email: e.target.value } : x))} />
+                <input className="field" aria-label={`Member ${i + 1} mobile`} placeholder="Mobile" type="tel" value={m.phone} onChange={(e) => setTeam(team.map((x, j) => j === i ? { ...x, phone: e.target.value } : x))} />
+                <button type="button" aria-label={`Remove member ${i + 1}`} className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600" onClick={() => setTeam(team.filter((_, j) => j !== i))}>Remove</button>
               </div>
             ))}
           </div>
         </Card>
         <Card title="4. Mentors (optional)">
-          <div className="flex flex-wrap gap-2">{mentors.map((m) => { const on = s.mentorIds.includes(m.id); return <button key={m.id} type="button" onClick={() => setS({ ...s, mentorIds: on ? s.mentorIds.filter((x) => x !== m.id) : [...s.mentorIds, m.id] })} className={`rounded-full px-3 py-1 text-sm ring-1 ${on ? "bg-brand text-white ring-brand" : "ring-slate-300"}`}>{m.name}</button>; })}</div>
+          <div className="flex flex-wrap gap-2">{mentors.map((m) => { const on = s.mentorIds.includes(m.id); return <button key={m.id} type="button" onClick={() => setS({ ...s, mentorIds: on ? s.mentorIds.filter((x) => x !== m.id) : [...s.mentorIds, m.id] })} className={`inline-flex min-h-10 items-center rounded-full px-3 py-1 text-sm ring-1 ${on ? "bg-brand text-white ring-brand" : "ring-slate-300"}`}>{m.name}</button>; })}</div>
         </Card>
         {err && <p className="text-sm text-red-600" role="alert">{err}</p>}
         <div><Button onClick={submit}>Create startup & send logins</Button></div>

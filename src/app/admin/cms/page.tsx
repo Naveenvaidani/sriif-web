@@ -59,7 +59,7 @@ function Editor({ title, rows, head, cells, fields, blank, onSave, onDelete, onM
                     <span className="flex flex-wrap items-center gap-3">
                       <span className="text-sm">{pdf ? pdf.name : "None: a printable brochure is generated from the event details."}</span>
                       <input type="file" accept="application/pdf" className="text-xs" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > MAX_PDF) return setErr("Brochure must be under 1.5 MB in this demo."); setErr(""); set(f.key, { name: file.name, data: await readFile(file) }); }} />
-                      {pdf && <button type="button" className="text-xs text-red-700 underline" onClick={() => set(f.key, undefined)}>Remove</button>}
+                      {pdf && <button type="button" className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-700 underline" onClick={() => set(f.key, undefined)}>Remove</button>}
                     </span>
                   </Field>
                 );

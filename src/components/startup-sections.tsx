@@ -59,7 +59,7 @@ export function ProfileSection({ s, mode }: P) {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_280px]">
-      <Card className="lg:row-span-2" title="Startup profile" action={<Link className="text-sm font-semibold text-brand underline" href={`/print/profile?sid=${s.id}`} target="_blank">Startup Profile PDF</Link>}>
+      <Card className="lg:row-span-2" title="Startup profile" action={<Link className="inline-flex min-h-10 items-center text-sm font-semibold text-brand underline" href={`/print/profile?sid=${s.id}`} target="_blank">Startup Profile PDF</Link>}>
         {!canEdit && <ReadOnlyNote>Read-only view.</ReadOnlyNote>}
         <fieldset disabled={!canEdit} className="grid gap-4 md:grid-cols-2">
           <Field label="Startup name (as per incorporation)" className="md:col-span-2"><input className="field" {...bind("name")} /></Field>
@@ -73,7 +73,7 @@ export function ProfileSection({ s, mode }: P) {
             <div className="flex flex-wrap gap-2">
               {SECTORS.map((t) => {
                 const on = f.sectors.includes(t);
-                return <button type="button" key={t} onClick={() => setF({ ...f, sectors: on ? f.sectors.filter((y) => y !== t) : [...f.sectors, t] })} className={`rounded-full px-3 py-1 text-xs ring-1 ${on ? "bg-brand text-white ring-brand" : "bg-white text-slate-700 ring-slate-300"}`}>{t}</button>;
+                return <button type="button" key={t} onClick={() => setF({ ...f, sectors: on ? f.sectors.filter((y) => y !== t) : [...f.sectors, t] })} className={`inline-flex min-h-10 items-center rounded-full px-3 py-1 text-xs ring-1 ${on ? "bg-brand text-white ring-brand" : "bg-white text-slate-700 ring-slate-300"}`}>{t}</button>;
               })}
             </div>
           </div>
@@ -223,20 +223,20 @@ export function CapTableSection({ s, mode }: P) {
     <div className="grid gap-6">
       <Card title="Founders & directors">
         <Table head={["Name", "Designation", "Equity %", "DIN", ""]} rows={founders.map((fd, i) => [
-          <input key="n" className="field" value={fd.name} onChange={(e) => setFounders(founders.map((y, j) => j === i ? { ...y, name: e.target.value } : y))} />,
-          <input key="d" className="field" value={fd.designation} onChange={(e) => setFounders(founders.map((y, j) => j === i ? { ...y, designation: e.target.value } : y))} />,
-          <input key="e" className="field w-20" type="number" min={0} max={100} value={fd.equity} onChange={(e) => setFounders(founders.map((y, j) => j === i ? { ...y, equity: Number(e.target.value) } : y))} />,
-          <input key="i" className="field w-28" value={fd.din} placeholder="if director" onChange={(e) => setFounders(founders.map((y, j) => j === i ? { ...y, din: e.target.value } : y))} />,
-          <button key="x" className="text-xs text-red-600" onClick={() => setFounders(founders.filter((_, j) => j !== i))}>Remove</button>,
+          <input key="n" aria-label={`Founder ${i + 1} name`} className="field" value={fd.name} onChange={(e) => setFounders(founders.map((y, j) => j === i ? { ...y, name: e.target.value } : y))} />,
+          <input key="d" aria-label={`Founder ${i + 1} designation`} className="field" value={fd.designation} onChange={(e) => setFounders(founders.map((y, j) => j === i ? { ...y, designation: e.target.value } : y))} />,
+          <input key="e" aria-label={`Founder ${i + 1} equity %`} className="field w-20" type="number" min={0} max={100} value={fd.equity} onChange={(e) => setFounders(founders.map((y, j) => j === i ? { ...y, equity: Number(e.target.value) } : y))} />,
+          <input key="i" aria-label={`Founder ${i + 1} DIN`} className="field w-28" value={fd.din} placeholder="if director" onChange={(e) => setFounders(founders.map((y, j) => j === i ? { ...y, din: e.target.value } : y))} />,
+          <button key="x" type="button" aria-label={`Remove founder ${i + 1}`} className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600" onClick={() => setFounders(founders.filter((_, j) => j !== i))}>Remove</button>,
         ])} />
         <Button variant="ghost" size="sm" className="mt-2" onClick={() => setFounders([...founders, { name: "", designation: "", equity: 0, din: "" }])}>+ Add founder</Button>
       </Card>
       <Card title="Shareholding pattern" action={<span className={total === 100 ? "text-sm text-emerald-600" : "text-sm font-semibold text-red-600"}>Total {total}%</span>}>
         <Table head={["Holder", "Category", "%", ""]} rows={holdings.map((h, i) => [
-          <input key="h" className="field" value={h.holder} onChange={(e) => setHoldings(holdings.map((y, j) => j === i ? { ...y, holder: e.target.value } : y))} />,
-          <select key="c" className="field" value={h.category} onChange={(e) => setHoldings(holdings.map((y, j) => j === i ? { ...y, category: e.target.value as typeof h.category } : y))}>{["Founder", "ESOP pool", "Investor", "SRIIF", "Other"].map((c) => <option key={c}>{c}</option>)}</select>,
-          <input key="p" className="field w-20" type="number" step="0.01" value={h.pct} onChange={(e) => setHoldings(holdings.map((y, j) => j === i ? { ...y, pct: Number(e.target.value) } : y))} />,
-          <button key="x" className="text-xs text-red-600" onClick={() => setHoldings(holdings.filter((_, j) => j !== i))}>Remove</button>,
+          <input key="h" aria-label={`Holder ${i + 1} name`} className="field" value={h.holder} onChange={(e) => setHoldings(holdings.map((y, j) => j === i ? { ...y, holder: e.target.value } : y))} />,
+          <select key="c" aria-label={`Holder ${i + 1} category`} className="field" value={h.category} onChange={(e) => setHoldings(holdings.map((y, j) => j === i ? { ...y, category: e.target.value as typeof h.category } : y))}>{["Founder", "ESOP pool", "Investor", "SRIIF", "Other"].map((c) => <option key={c}>{c}</option>)}</select>,
+          <input key="p" aria-label={`Holder ${i + 1} shareholding %`} className="field w-20" type="number" step="0.01" value={h.pct} onChange={(e) => setHoldings(holdings.map((y, j) => j === i ? { ...y, pct: Number(e.target.value) } : y))} />,
+          <button key="x" type="button" aria-label={`Remove holder ${i + 1}`} className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600" onClick={() => setHoldings(holdings.filter((_, j) => j !== i))}>Remove</button>,
         ])} />
         <Button variant="ghost" size="sm" className="mt-2" onClick={() => setHoldings([...holdings, { holder: "", category: "Investor", pct: 0 }])}>+ Add row</Button>
         <Field label="Share class details" className="mt-4"><textarea className="field" value={classes} onChange={(e) => setClasses(e.target.value)} /></Field>
@@ -283,7 +283,7 @@ export function FundingSection({ s, mode }: P) {
       <Card title="Funding secured" action={<Button size="sm" onClick={() => { setF(blank); setOpen(true); }}>+ Add funding</Button>}>
         <Table head={["Date", "Source", "Type", "Round", "Amount", "Proof", ""]} rows={s.funding.map((x) => [
           fmtDate(x.date), x.source, x.type, x.round, `${x.currency === "INR" ? inr(x.amount) : "$" + x.amount.toLocaleString()}`, x.proof ?? "—",
-          <button key="d" className="text-xs text-red-600" onClick={() => edit((y) => { y.funding = y.funding.filter((z) => z.id !== x.id); }, "Removed funding entry")}>Delete</button>,
+          <button key="d" className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600" onClick={() => { if (confirm(`Delete funding entry ${x.round}?`)) edit((y) => { y.funding = y.funding.filter((z) => z.id !== x.id); }, "Removed funding entry"); }}>Delete</button>,
         ])} />
       </Card>
       <Modal open={open} onClose={() => setOpen(false)} title="Add funding">
@@ -317,7 +317,7 @@ export function AwardsSection({ s, mode }: P) {
         <Card key={k} title={labels[k]}>
           <Table head={["Title", "Organiser", "Year", "Category", "Link", ""]} rows={s.awards.filter((a) => a.kind === k).map((a) => [
             a.title, a.org, a.year, a.category, a.link ? <a key="l" className="text-brand underline" href={a.link} target="_blank" rel="noreferrer">Open</a> : "—",
-            mode !== "mentor" ? <button key="d" className="text-xs text-red-600" onClick={() => edit((x) => { x.awards = x.awards.filter((y) => y.id !== a.id); })}>Delete</button> : null,
+            mode !== "mentor" ? <button key="d" className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600" onClick={() => { if (confirm(`Delete award ${a.title}?`)) edit((x) => { x.awards = x.awards.filter((y) => y.id !== a.id); }); }}>Delete</button> : null,
           ])} />
         </Card>
       ))}
@@ -354,10 +354,10 @@ export function ProgressSection({ s, mode }: P) {
       <Card title="Quarterly progress reports" action={mode === "startup" && <Button size="sm" onClick={() => setOpen(true)}>+ Submit report</Button>}>
         <Table head={["Period", "Milestones", "Users", "Revenue", "Pilots", "Partners", "Support needed", ""]} rows={[...s.reports].reverse().map((r) => [
           <b key="p">{r.period}</b>, r.milestones, r.users, mode === "mentor" ? "—" : inr(r.revenue), r.pilots, r.partnerships, r.support,
-          <Link key="pdf" className="text-xs text-brand underline" href={`/print/quarterly?sid=${s.id}&rid=${r.id}`} target="_blank">PDF</Link>,
+          <Link key="pdf" className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-brand underline" href={`/print/quarterly?sid=${s.id}&rid=${r.id}`} target="_blank">PDF</Link>,
         ])} />
       </Card>
-      <Card title={`Yearly review ${year}`} action={<Link className="text-sm text-brand underline" href={`/print/annual?sid=${s.id}&year=${year}`} target="_blank">Annual Review Summary PDF</Link>}>
+      <Card title={`Yearly review ${year}`} action={<Link className="inline-flex min-h-10 items-center text-sm text-brand underline" href={`/print/annual?sid=${s.id}&year=${year}`} target="_blank">Annual Review Summary PDF</Link>}>
         <div className="grid gap-3 md:grid-cols-2">
           {ANNUAL_DOCS.map((t) => {
             const file = annual?.files.find((x) => x.type === t);
@@ -390,7 +390,7 @@ export function ProgressSection({ s, mode }: P) {
           setOpen(false);
           setF({ ...f, milestones: "", challenges: "", support: "" });
         }}>
-          <Field label="Period" className="md:col-span-4"><select className="field" {...bind("period")}>{QUARTERS.map((q) => <option key={q}>{q}</option>)}</select>{dup && <span className="text-xs text-red-600">Already submitted for this period.</span>}</Field>
+          <Field label="Period" className="md:col-span-4"><select className="field" {...bind("period")}>{QUARTERS.map((q) => <option key={q}>{q}</option>)}</select>{dup && <span className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600">Already submitted for this period.</span>}</Field>
           <Field label="Milestones achieved" className="md:col-span-4"><textarea className="field" required {...bind("milestones")} /></Field>
           <Field label="Users"><input className="field" type="number" min={0} {...bind("users")} /></Field>
           <Field label="Revenue (₹)"><input className="field" type="number" min={0} {...bind("revenue")} /></Field>
@@ -483,7 +483,7 @@ export function MentorshipSection({ s, mode }: P) {
           <span key="a" className="flex flex-col gap-1">
             {mode === "mentor" && m.status === "Requested" && <Button size="sm" onClick={() => edit((x) => { x.meetings.find((y) => y.id === m.id)!.status = "Confirmed"; }, "Confirmed mentor meeting")}>Confirm</Button>}
             {mode === "mentor" && m.status !== "Cancelled" && <Button size="sm" variant="outline" onClick={() => edit((x) => { const y = x.meetings.find((z) => z.id === m.id)!; y.notes = notes[m.id] ?? y.notes; y.status = "Done"; }, "Saved meeting notes")}>Save notes & mark done</Button>}
-            {mode === "startup" && m.status === "Requested" && <button className="text-xs text-red-600" onClick={() => edit((x) => { x.meetings.find((y) => y.id === m.id)!.status = "Cancelled"; })}>Cancel</button>}
+            {mode === "startup" && m.status === "Requested" && <button className="inline-flex min-h-10 items-center px-2 text-xs font-semibold text-red-600" onClick={() => edit((x) => { x.meetings.find((y) => y.id === m.id)!.status = "Cancelled"; })}>Cancel</button>}
           </span>,
         ])} />
       </Card>
@@ -586,8 +586,8 @@ export function InvoicesSection({ s, mode }: P) {
           return [
             <button key="n" className="min-h-10 font-medium text-brand underline" onClick={() => setView(i.id)}>{i.no}</button>, i.period, fmtDate(i.due), inr(t.sub), inr(t.gst), <b key="t">{inr(t.total)}</b>, <Badge key="b">{st}</Badge>,
             <span key="d" className="flex flex-col text-xs">
-              <Link className="text-brand underline" href={`/print/invoice?sid=${s.id}&iid=${i.id}`} target="_blank">Invoice PDF</Link>
-              {i.status === "Paid" && <Link className="text-brand underline" href={`/print/receipt?sid=${s.id}&iid=${i.id}`} target="_blank">Receipt PDF</Link>}
+              <Link className="inline-flex min-h-10 items-center text-brand underline" href={`/print/invoice?sid=${s.id}&iid=${i.id}`} target="_blank">Invoice PDF</Link>
+              {i.status === "Paid" && <Link className="inline-flex min-h-10 items-center text-brand underline" href={`/print/receipt?sid=${s.id}&iid=${i.id}`} target="_blank">Receipt PDF</Link>}
             </span>,
             <span key="a">
               {mode === "startup" && i.status === "Due" && !i.utr && <Button size="sm" onClick={() => { setPay(i.id); setUtr(""); }}>Pay</Button>}
@@ -665,7 +665,7 @@ export function LettersSection({ s }: { s: Startup }) {
         return (
           <div key={t} className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <div><p className="font-semibold">{t}</p><p className="text-xs text-slate-500">{d}</p></div>
-            {locked ? <Badge>Locked</Badge> : <Link className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white" href={href} target="_blank">Open PDF</Link>}
+            {locked ? <Badge>Locked</Badge> : <Link className="inline-flex min-h-10 shrink-0 items-center rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white" href={href} target="_blank">Open PDF</Link>}
           </div>
         );
       })}
