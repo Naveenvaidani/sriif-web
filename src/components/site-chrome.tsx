@@ -15,8 +15,7 @@ export function Logo({ light }: { light?: boolean }) {
     <Link href="/" className="flex min-w-0 items-center gap-3">
       <Image src={asset("/img/logo-sm.png")} alt="" width={44} height={44} className="shrink-0 rounded-full bg-white" priority />
       <span className="min-w-0 leading-tight">
-        <span className={cx("block text-lg font-extrabold tracking-wide", light ? "text-white" : "text-brand")}>{brand.name}</span>
-        <span className={cx("block max-w-[14rem] text-xs font-medium sm:max-w-none xl:max-w-[13rem] 2xl:max-w-none", light ? "text-white/75" : "text-slate-600")}>{brand.fullName}</span>
+        <span className={cx("block max-w-[15rem] text-[15px] font-extrabold sm:max-w-none sm:text-base xl:max-w-[15rem] 2xl:max-w-none", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
       </span>
     </Link>
   );
