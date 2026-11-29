@@ -12,10 +12,10 @@ import { cx } from "./ui";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-3 xl:shrink-0 xl:gap-2">
-      <Image src={asset("/img/logo-c.png")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full bg-white shadow-md ring-2 ring-brand/10 sm:h-14 sm:w-14 xl:h-12 xl:w-12 2xl:h-16 2xl:w-16" priority />
+    <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3 xl:shrink-0 xl:gap-2">
+      <Image src={asset("/img/logo-c.png")} alt="" width={64} height={64} className="h-10 w-10 shrink-0 rounded-full bg-white shadow-md ring-2 ring-brand/10 sm:h-14 sm:w-14 xl:h-12 xl:w-12 2xl:h-16 2xl:w-16" priority />
       <span className="min-w-0">
-        <span className="sr-only sm:hidden">{brand.fullName}</span>
+        <span className={cx("block whitespace-nowrap text-[9.5px] font-bold leading-[1.3] min-[420px]:text-[10.5px] sm:hidden", light ? "text-white" : "text-brand")}>Sri Ramachandra<br />Innovation Incubation<br />Foundation</span>
         <span className={cx("hidden max-w-none text-balance text-[15px] font-bold leading-[1.3] tracking-[-0.01em] sm:block xl:w-[12.75rem] xl:text-[14px] 2xl:w-[15.5rem] 2xl:text-base", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
       </span>
     </Link>
@@ -55,9 +55,9 @@ export function SiteHeader() {
     <header className={cx("sticky top-0 z-40 bg-white transition-shadow", scrolled ? "shadow-md" : "")}>
       <div className="bg-[#f1f3f2]">
       <div className="mx-auto flex max-w-[90rem] items-stretch justify-between gap-3 px-4 py-2.5 sm:px-6 xl:gap-1 xl:px-3 xl:py-0 2xl:gap-4 2xl:px-4">
-        <div className="flex shrink-0 items-center gap-3 xl:py-2.5 2xl:gap-4">
-          <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-8 w-auto object-contain sm:h-9 xl:h-8 2xl:h-10" />
-          <span className="h-9 w-px bg-slate-300 sm:h-10" aria-hidden />
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3 xl:shrink-0 xl:py-2.5 2xl:gap-4">
+          <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-5 w-auto object-contain min-[380px]:h-6 min-[420px]:h-7 sm:h-9 xl:h-8 2xl:h-10" />
+          <span className="h-8 w-px shrink-0 bg-slate-300 sm:h-10" aria-hidden />
           <Logo />
         </div>
         <nav className="ml-auto hidden items-stretch xl:flex" aria-label="Main">
@@ -82,7 +82,7 @@ export function SiteHeader() {
             Apply<span className="grid size-7 place-items-center rounded-full bg-white text-accent"><ArrowRight size={14} aria-hidden /></span>
           </Link>
         </div>
-        <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-white shadow-md transition hover:brightness-95 xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}</button>
+        <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent sm:h-11 sm:w-11 text-white shadow-md transition hover:brightness-95 xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}</button>
       </div>
       </div>
       {open && (

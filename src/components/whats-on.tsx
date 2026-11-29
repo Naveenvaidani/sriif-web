@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+
 import Image from "next/image";
 
 // "What's happening at SRIIF": an entry pop-up on the home page and a side panel on every public page.
@@ -31,17 +33,18 @@ export function WhatsOnPopup() {
   }, [open, p.version]);
   if (!open) return null;
   const next = upcomingEvents(db.cms.events, day).slice(0, 2);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" onClick={close}>
-      <div role="dialog" aria-modal="true" aria-labelledby="whatson-h" className="pop-in relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl md:grid-cols-[1.05fr_1fr]" onClick={(e) => e.stopPropagation()}>
+  // Rendered into <body> so no page wrapper or header can sit above it.
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 p-4" onClick={close}>
+      <div role="dialog" aria-modal="true" aria-labelledby="whatson-h" className="pop-in relative grid max-h-[88dvh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white shadow-2xl md:grid-cols-[1.05fr_1fr] md:overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <button onClick={close} aria-label="Close announcement" className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-brand-dark shadow hover:bg-white"><X size={20} aria-hidden /></button>
         <div className="relative flex flex-col justify-end overflow-hidden bg-brand-dark p-7 text-white md:p-9">
           <Image src={asset("/img/stock/popup.webp")} alt="" fill sizes="(min-width:768px) 450px, 100vw" className="object-cover opacity-40" />
           <span className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/70 to-brand-dark/20" aria-hidden />
-          <div className="relative pt-24 md:pt-40">
+          <div className="relative pt-10 md:pt-40">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent"><Megaphone size={15} aria-hidden />What&apos;s happening at SRIIF</p>
             <h2 id="whatson-h" className="display mt-3 text-3xl md:text-4xl">{p.title}</h2>
-            <p className="mt-3 text-white/80">{p.body}</p>
+            <p className="mt-3 text-sm text-white/80 md:text-base">{p.body}</p>
           </div>
         </div>
         <div className="flex flex-col p-6 md:p-8">
@@ -60,6 +63,7 @@ export function WhatsOnPopup() {
         </div>
       </div>
     </div>
+    , document.body,
   );
 }
 
