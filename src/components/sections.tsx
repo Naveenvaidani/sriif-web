@@ -154,7 +154,7 @@ function WhyTile({ w, i, className }: { w: (typeof why)[number]; i: number; clas
   const dark = i === 1;
   const I = WHY_ICONS[i];
   return (
-    <div className={cx("rv-up group flex items-start gap-5 rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl", PASTELS[i], dark ? "text-white" : "text-brand-dark", className)}>
+    <div className={cx("rv-up shine group flex items-start gap-5 rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl", PASTELS[i], dark ? "text-white" : "text-brand-dark", className)}>
       <span className={cx("grid size-14 shrink-0 place-items-center rounded-xl shadow-md transition group-hover:scale-105", dark ? "bg-accent text-white" : "bg-gradient-to-br from-brand to-brand-dark text-white")}><I size={26} strokeWidth={1.8} aria-hidden /></span>
       <div>
         <h3 className="display text-2xl">{w.title}</h3>

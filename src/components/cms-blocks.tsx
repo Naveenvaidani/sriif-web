@@ -192,7 +192,7 @@ const EVENT_COVER: Record<string, string> = {
 
 export function EventCard({ e }: { e: SiteEvent }) {
   return (
-    <Link href={`/events/view?id=${e.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-brand hover:shadow-md">
+    <Link href={`/events/view?id=${e.id}`} className="shine group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-xl">
       {e.img ? (
         <span className="relative block aspect-[16/9] overflow-hidden bg-mist">
           <Image src={e.img} alt="" fill sizes="(min-width:640px) 40vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />

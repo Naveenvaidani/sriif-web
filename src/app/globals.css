@@ -163,3 +163,30 @@ label:has(input[type="file"]) {
 
 /* Anchored sections clear the two-row sticky header (and page tabs) on tablets and up */
 @media (min-width: 768px) { .scroll-mt-28, .scroll-mt-32 { scroll-margin-top: 10rem; } }
+
+/* ---------- Fluid motion layer ---------- */
+/* Morphing colour blobs behind page headers */
+.fluid-blob { position: absolute; z-index: -1; border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; filter: blur(40px); animation: blob-morph 18s ease-in-out infinite, blob-drift 22s ease-in-out infinite; pointer-events: none; }
+.fluid-blob-2 { animation-duration: 24s, 28s; animation-direction: reverse, alternate; }
+@keyframes blob-morph { 0%,100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; } 33% { border-radius: 63% 37% 39% 61% / 55% 61% 39% 45%; } 66% { border-radius: 35% 65% 52% 48% / 38% 52% 48% 62%; } }
+@keyframes blob-drift { 0%,100% { transform: translate(0,0) rotate(0deg) scale(1); } 50% { transform: translate(6%,8%) rotate(25deg) scale(1.12); } }
+
+/* Page entrance (template.tsx) and hero entrance */
+.page-enter { animation: page-enter .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes page-enter { from { opacity: 0; } }
+.hero-in > * { animation: hero-in .8s cubic-bezier(.2,.8,.2,1) both; }
+.hero-in > *:nth-child(2) { animation-delay: .08s; } .hero-in > *:nth-child(3) { animation-delay: .16s; } .hero-in > *:nth-child(4) { animation-delay: .24s; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } }
+.hero-in-img { animation: hero-img .9s .15s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hero-img { from { opacity: 0; transform: translateX(40px) scale(.96) rotate(1.5deg); } }
+.float-soft { animation: hero-img .9s .15s cubic-bezier(.2,.8,.2,1) both, float-soft 7s 1.2s ease-in-out infinite; }
+@keyframes float-soft { 50% { transform: translateY(-10px); } }
+
+/* Scroll progress bar under the header */
+.scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 60; background: linear-gradient(90deg, #1b60b1, #f1931d, #ff6a13); transform-origin: 0 50%; transform: scaleX(0); animation: progress linear both; animation-timeline: scroll(root); }
+@keyframes progress { to { transform: scaleX(1); } }
+
+/* Light sweep on accent buttons and on .shine cards */
+.btn-shine, .shine { position: relative; overflow: hidden; }
+.btn-shine::after, .shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
+.btn-shine:hover::after, .shine:hover::after { transform: translateX(120%); transition: transform .8s ease; }

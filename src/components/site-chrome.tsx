@@ -186,17 +186,19 @@ export function SiteFooter() {
 
 export function PageHero({ eyebrow, title, sub, img, children }: { eyebrow?: string; title: string; sub?: string; img?: string; children?: ReactNode }) {
   return (
-    <section className="grid-paper border-b border-slate-200">
+    <section className="grid-paper relative isolate overflow-hidden border-b border-slate-200">
+      <span className="fluid-blob -left-24 -top-32 size-[26rem] bg-brand/25" aria-hidden />
+      <span className="fluid-blob fluid-blob-2 -bottom-40 right-[-6rem] size-[30rem] bg-accent/20" aria-hidden />
       <div className={cx("mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20", img && "lg:grid-cols-[1.2fr_1fr]")}>
-        <div>
+        <div className="hero-in">
           {eyebrow && <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-brand"><span className="h-2 w-2 rounded-full bg-accent" aria-hidden />{eyebrow}</p>}
           <h1 className="display mt-5 max-w-3xl text-5xl text-brand-dark md:text-6xl lg:text-7xl">{title}</h1>
           {sub && <p className="mt-5 max-w-2xl text-lg text-slate-600">{sub}</p>}
           {children && <div className="mt-7 flex flex-wrap gap-3">{children}</div>}
         </div>
         {img && (
-          <div className="relative hidden aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200 shadow-xl shadow-brand/10 lg:block">
-            <Image src={asset(img)} alt="" fill className="object-cover" sizes="40vw" priority />
+          <div className="hero-in-img float-soft relative hidden aspect-[4/3] overflow-hidden rounded-2xl border border-white shadow-2xl shadow-brand/20 lg:block">
+            <Image src={asset(img)} alt="" fill className="kenburns object-cover" sizes="40vw" priority />
           </div>
         )}
       </div>
