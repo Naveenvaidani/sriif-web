@@ -82,15 +82,15 @@ export function SiteHeader() {
             Apply<span className="grid size-7 place-items-center rounded-full bg-white text-accent"><ArrowRight size={14} aria-hidden /></span>
           </Link>
         </div>
-        <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent sm:h-11 sm:w-11 text-white shadow-md transition hover:brightness-95 xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}</button>
+        <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent sm:h-11 sm:w-11 text-white shadow-md transition hover:brightness-95 xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}><Menu size={22} aria-hidden /></button>
       </div>
       </div>
       {open && (
         <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-4 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-lg bg-accent text-white shadow-md"><X size={24} aria-hidden /></button>
           <nav aria-label="Mobile" className="drawer-in absolute inset-y-0 left-0 flex w-[84vw] max-w-sm flex-col overflow-y-auto overscroll-contain bg-[#f1f3f2] shadow-2xl">
-            <div className="flex items-center gap-2 px-4 pb-6 pt-4">
+            <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-white shadow-md"><X size={22} aria-hidden /></button>
+            <div className="flex items-center gap-2 px-4 pb-6 pt-16">
               <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-5 w-auto object-contain" />
               <span className="h-8 w-px shrink-0 bg-slate-300" aria-hidden />
               <Image src={asset("/img/logo-c.png")} alt="" width={48} height={48} className="h-10 w-10 shrink-0 rounded-full bg-white shadow" />
