@@ -8,27 +8,18 @@ import { useEffect, useState, type ReactNode } from "react";
 import { siInstagram, siX, siYoutube } from "simple-icons";
 import { asset, brand, links, nav } from "@/lib/site";
 import { homeFor, useStore } from "@/lib/store";
-import { cx, LinkButton } from "./ui";
+import { cx } from "./ui";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
     <Link href="/" className="flex min-w-0 items-center gap-3 xl:shrink-0 xl:gap-2">
       <Image src={asset("/img/logo-c.png")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full bg-white shadow-md ring-2 ring-brand/10 sm:h-14 sm:w-14 xl:h-12 xl:w-12 2xl:h-16 2xl:w-16" priority />
       <span className="min-w-0">
-        {/* Phones: the full name on two even lines, one size, weight and colour. */}
-        <span className={cx("block text-[15px] font-extrabold leading-[1.25] tracking-[-0.01em] sm:hidden", light ? "text-white" : "text-brand-dark")}>
-          Sri Ramachandra Innovation<br />Incubation Foundation
-        </span>
+        <span className="sr-only sm:hidden">{brand.fullName}</span>
         <span className={cx("hidden max-w-none text-balance text-[15px] font-bold leading-[1.3] tracking-[-0.01em] sm:block xl:w-[12.75rem] xl:text-[14px] 2xl:w-[15.5rem] 2xl:text-base", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
       </span>
     </Link>
   );
-}
-
-function AuthButton() {
-  const { user, ready } = useStore();
-  if (ready && user) return <LinkButton href={homeFor(user.role)} variant="outline" size="sm" className="whitespace-nowrap">My portal</LinkButton>;
-  return <LinkButton href="/login" variant="outline" size="sm" className="whitespace-nowrap">Portal Login</LinkButton>;
 }
 
 /** Login link for the dark top strip (iTNT-style). */
@@ -65,8 +56,8 @@ export function SiteHeader() {
       <div className="bg-[#f1f3f2]">
       <div className="mx-auto flex max-w-[90rem] items-stretch justify-between gap-3 px-4 py-2.5 sm:px-6 xl:gap-1 xl:px-3 xl:py-0 2xl:gap-4 2xl:px-4">
         <div className="flex shrink-0 items-center gap-3 xl:py-2.5 2xl:gap-4">
-          <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="hidden h-9 w-auto object-contain sm:block xl:h-8 2xl:h-10" />
-          <span className="hidden h-10 w-px bg-slate-300 sm:block" aria-hidden />
+          <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-8 w-auto object-contain sm:h-9 xl:h-8 2xl:h-10" />
+          <span className="h-9 w-px bg-slate-300 sm:h-10" aria-hidden />
           <Logo />
         </div>
         <nav className="ml-auto hidden items-stretch xl:flex" aria-label="Main">
@@ -95,26 +86,39 @@ export function SiteHeader() {
       </div>
       </div>
       {open && (
-        <nav aria-label="Mobile" className="max-h-[calc(100dvh-4.25rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 pb-6 xl:hidden">
-          {nav.map((n) => (
-            <div key={n.label} className="border-b border-slate-100">
-              <div className="flex items-center">
-                <Link href={n.href} onClick={() => setOpen(false)} className="flex min-h-12 flex-1 items-center font-semibold text-slate-800">{n.label}</Link>
-                {n.children && (
-                  <button aria-label={`${sub === n.label ? "Hide" : "Show"} ${n.label} pages`} aria-expanded={sub === n.label} onClick={() => setSub(sub === n.label ? "" : n.label)} className="flex h-12 w-12 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
-                    <ChevronDown size={18} className={cx("transition-transform", sub === n.label && "rotate-180")} aria-hidden />
-                  </button>
-                )}
-              </div>
-              {n.children && sub === n.label && (
-                <div className="pb-2">
-                  {n.children.map((c) => <Link key={c.href} href={c.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center pl-4 text-sm text-slate-600">{c.label}</Link>)}
-                </div>
-              )}
+        <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <button className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-4 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-lg bg-accent text-white shadow-md"><X size={24} aria-hidden /></button>
+          <nav aria-label="Mobile" className="drawer-in absolute inset-y-0 left-0 flex w-[78vw] max-w-sm flex-col overflow-y-auto overscroll-contain bg-[#f1f3f2] shadow-2xl">
+            <div className="flex items-center gap-3 px-4 pb-6 pt-4">
+              <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-8 w-auto object-contain" />
+              <span className="h-9 w-px bg-slate-300" aria-hidden />
+              <Image src={asset("/img/logo-c.png")} alt={brand.fullName} width={48} height={48} className="h-11 w-11 rounded-full bg-white shadow" />
             </div>
-          ))}
-          <div className="mt-4 flex flex-wrap gap-2"><AuthButton /><LinkButton href="/incubation#apply" variant="accent" size="sm">Apply for Incubation</LinkButton></div>
-        </nav>
+            <ul className="border-t border-dashed border-slate-300">
+              {nav.map((n) => {
+                const on = path === n.href || (n.href !== "/" && path.startsWith(n.href));
+                return (
+                  <li key={n.label} className="border-b border-dashed border-slate-300">
+                    <div className="flex items-center">
+                      <Link href={n.href} onClick={() => setOpen(false)} className={cx("flex min-h-[3.4rem] flex-1 items-center px-4 text-[17px]", on ? "text-accent" : "text-slate-900")}>{n.label}</Link>
+                      {n.children && (
+                        <button aria-label={`${sub === n.label ? "Hide" : "Show"} ${n.label} pages`} aria-expanded={sub === n.label} onClick={() => setSub(sub === n.label ? "" : n.label)} className="flex h-12 w-12 items-center justify-center text-slate-500">
+                          <ChevronDown size={18} className={cx("transition-transform", sub === n.label && "rotate-180")} aria-hidden />
+                        </button>
+                      )}
+                    </div>
+                    {n.children && sub === n.label && (
+                      <div className="pb-2">{n.children.map((c) => <Link key={c.href} href={c.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center pl-8 text-[15px] text-slate-600">{c.label}</Link>)}</div>
+                    )}
+                  </li>
+                );
+              })}
+              <li className="border-b border-dashed border-slate-300"><Link href="/login" onClick={() => setOpen(false)} className="flex min-h-[3.4rem] items-center px-4 text-[17px] text-slate-900">Login</Link></li>
+              <li className="border-b border-dashed border-slate-300"><Link href="/incubation#apply" onClick={() => setOpen(false)} className="flex min-h-[3.4rem] items-center px-4 text-[17px] font-semibold text-accent">Apply for Incubation</Link></li>
+            </ul>
+          </nav>
+        </div>
       )}
     </header>
   );

@@ -51,7 +51,7 @@ export function ImpactNetwork() {
               <circle cx={C} cy={C} r="190" fill="none" stroke="#1b60b1" strokeOpacity=".35" strokeDasharray="2 8" />
               <ellipse cx={C} cy={C} rx="196" ry="70" fill="none" stroke="#3d7fd6" strokeOpacity=".25" className="net-orbit" />
               {LINES.map(([a, b, t], i) => (
-                <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={t === "o" ? "#ff6a13" : "#f1931d"} strokeWidth="2" strokeLinecap="round" className="net-line" style={{ animationDelay: `${(i % 12) * 0.25}s` }} />
+                <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={t === "o" ? "#c0202a" : "#e0424a"} strokeWidth="2" strokeLinecap="round" className="net-line" style={{ animationDelay: `${(i % 12) * 0.25}s` }} />
               ))}
               {[...OUTER, ...MID, ...INNER].map(([x, y], i) => (
                 <circle key={i} cx={x} cy={y} r={i < 12 ? 6 : 5} fill="#0a1630" stroke="#3d7fd6" strokeWidth="2.5" className="net-node" style={{ animationDelay: `${(i % 8) * 0.3}s` }} />
@@ -65,11 +65,11 @@ export function ImpactNetwork() {
                 <li key={x.label} className={c === 0 ? "rv-left" : "rv-right"} style={{ animationDelay: `${i * 80}ms` }}>
                   <div className={`group relative flex h-full min-h-[6.5rem] flex-col justify-center rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur transition hover:border-accent/60 hover:bg-white/[0.08] ${c === 0 ? "lg:items-end lg:text-right" : ""}`}>
                     <div className={`flex items-center gap-3 ${c === 0 ? "lg:flex-row-reverse" : ""}`}>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-accent to-[#f1931d] text-white shadow-lg shadow-accent/20"><x.icon size={20} aria-hidden /></span>
+                      <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-accent to-[#e0424a] text-white shadow-lg shadow-accent/20"><x.icon size={20} aria-hidden /></span>
                       <CountUp value={x.value} className="display whitespace-nowrap text-2xl tabular-nums sm:text-3xl md:text-4xl" />
                     </div>
                     <p className="mt-2 text-sm text-white/75">{x.label}</p>
-                    <span className={`absolute bottom-0 h-1 w-14 rounded-t bg-[repeating-linear-gradient(90deg,#f1931d_0_6px,transparent_6px_10px)] ${c === 0 ? "left-4 lg:left-auto lg:right-4" : "left-4"}`} aria-hidden />
+                    <span className={`absolute bottom-0 h-1 w-14 rounded-t bg-[repeating-linear-gradient(90deg,#e0424a_0_6px,transparent_6px_10px)] ${c === 0 ? "left-4 lg:left-auto lg:right-4" : "left-4"}`} aria-hidden />
                   </div>
                 </li>
               ))}

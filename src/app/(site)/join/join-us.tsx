@@ -31,7 +31,7 @@ export function JoinUs() {
                 <span className="flex-1 p-5">
                   <span className="flex items-center justify-between gap-2">
                     <span className="display text-xl">{r.role}</span>
-                    <ArrowRight size={18} className={cx("shrink-0 transition", on ? "text-[#ff9a52]" : "text-slate-400 group-hover:translate-x-1 group-hover:text-violet")} aria-hidden />
+                    <ArrowRight size={18} className={cx("shrink-0 transition", on ? "text-[#f08a8e]" : "text-slate-400 group-hover:translate-x-1 group-hover:text-violet")} aria-hidden />
                   </span>
                   <span className={cx("mt-1 block text-sm", on ? "text-white/75" : "text-slate-600")}>{r.desc}</span>
                 </span>

@@ -193,7 +193,7 @@ export function ProgramsBlock() {
       <BgMedia video={db.cms.media?.programs} img={asset("/img/stock/programs-bg.webp")} className="opacity-50" />
       <div className="aurora" aria-hidden><i /><i /><i /></div>
       <div className="relative mx-auto max-w-7xl px-4 py-24">
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#ff9a52]"><span className="h-0.5 w-6 bg-[#ff9a52]" aria-hidden />Programs</p>
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#f08a8e]"><span className="h-0.5 w-6 bg-[#f08a8e]" aria-hidden />Programs</p>
         <h2 className="display rv-blur mt-3 max-w-3xl text-5xl md:text-7xl">Two tracks. <span className="grad-text-light">One launchpad.</span></h2>
         <p className="mt-4 max-w-xl text-white/70">Start with an idea in Pre-Incubation, or scale a working product in Incubation.</p>
         <div className="mt-14 grid gap-8 md:grid-cols-2">
@@ -202,10 +202,10 @@ export function ProgramsBlock() {
               <div className="inner flex flex-col">
                 <div className="relative h-60"><Image src={asset(`/img/stock/${p.slug}.webp`)} alt="" fill className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" /><div className="absolute inset-0 bg-gradient-to-t from-[#0d1630] via-transparent to-transparent" /></div>
                 <div className="relative flex flex-1 flex-col p-7">
-                  <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#f1931d]">{p.duration} · {p.stage}</span>
+                  <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#e0424a]">{p.duration} · {p.stage}</span>
                   <h3 className="display mt-3 text-4xl">{p.title}</h3>
                   <p className="mt-2 text-white/75">{p.desc}</p>
-                  <ul className="mt-5 flex-1 space-y-2">{p.bullets.map((b) => <li key={b} className="flex gap-2 text-sm text-white/85"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#ff9a52]" aria-hidden />{b}</li>)}</ul>
+                  <ul className="mt-5 flex-1 space-y-2">{p.bullets.map((b) => <li key={b} className="flex gap-2 text-sm text-white/85"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#f08a8e]" aria-hidden />{b}</li>)}</ul>
                   <div className="mt-7 flex gap-3">
                     <LinkButton href="/incubation#apply" className="bg-gradient-to-r from-violet to-teal text-white hover:opacity-90">Apply now</LinkButton>
                     <LinkButton href={`/incubation#${p.slug}`} variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10">Details</LinkButton>
@@ -270,10 +270,10 @@ export function FacilitiesBlock({ all }: { all?: boolean }) {
 
 
 const TEAM_TONES = [
-  { card: "from-[#efe9ff] to-[#e3f4ff]", ring: "from-violet via-teal to-[#f1931d]", chip: "bg-violet text-white" },
-  { card: "from-[#e4fbf1] to-[#eef6ff]", ring: "from-teal via-[#ff9a52] to-violet", chip: "bg-teal text-white" },
-  { card: "from-[#fff0e6] to-[#ffe8f1]", ring: "from-coral via-[#f1931d] to-[#ff9a52]", chip: "bg-coral text-white" },
-  { card: "from-[#e8f1ff] to-[#f4ecff]", ring: "from-[#3d7fd6] via-violet to-[#ff9a52]", chip: "bg-[#3d7fd6] text-white" },
+  { card: "from-[#efe9ff] to-[#e3f4ff]", ring: "from-violet via-teal to-[#e0424a]", chip: "bg-violet text-white" },
+  { card: "from-[#e4fbf1] to-[#eef6ff]", ring: "from-teal via-[#f08a8e] to-violet", chip: "bg-teal text-white" },
+  { card: "from-[#fdeeee] to-[#ffe8f1]", ring: "from-coral via-[#e0424a] to-[#f08a8e]", chip: "bg-coral text-white" },
+  { card: "from-[#e8f1ff] to-[#f4ecff]", ring: "from-[#3d7fd6] via-violet to-[#f08a8e]", chip: "bg-[#3d7fd6] text-white" },
 ];
 const initialsOf = (name: string) => name.replace(/^(Dr\.|Mr\.|Ms\.)\s*/, "").split(" ").filter((x) => x.length > 1).map((x) => x[0]).slice(0, 2).join("");
 
@@ -334,7 +334,7 @@ export function MentorsBlock() {
   );
 }
 
-const MONO = ["from-violet to-teal", "from-coral to-[#f1931d]", "from-[#3d7fd6] to-violet", "from-teal to-[#ff9a52]"];
+const MONO = ["from-violet to-teal", "from-coral to-[#e0424a]", "from-[#3d7fd6] to-violet", "from-teal to-[#f08a8e]"];
 /** Startup logo on a white tile; gradient monogram when no logo is uploaded. */
 function Logo({ s }: { s: Showcase }) {
   return s.logo
@@ -559,7 +559,7 @@ export function CampusStrip() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0a1630]/60 via-transparent to-[#0a1630]" aria-hidden />
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f1931d]">Inside SRIIF</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e0424a]">Inside SRIIF</p>
           <h2 id="campus-h" className="display mt-2 text-4xl md:text-6xl">Take a <span className="grad-text-light">walk around</span></h2>
         </div>
         <div className="flex gap-2">
@@ -577,7 +577,7 @@ export function CampusStrip() {
               style={{ transform: `translateX(calc(-50% + ${d * 62}%)) translateZ(${-a * 220}px) rotateY(${d * -28}deg)`, zIndex: 10 - a, opacity: a > 2 ? 0 : 1 - a * 0.25, filter: a ? "brightness(.55) saturate(.8)" : "none", pointerEvents: a > 2 ? "none" : "auto" }}>
               <Image src={asset(`/img/campus/${c.src}.webp`)} alt="" fill sizes="(min-width:640px) 640px, 78vw" className={cx("object-cover transition-transform duration-[6s] ease-out", d === 0 && "scale-110")} />
               <span className={cx("absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/75 to-transparent p-6 text-left transition-opacity duration-500", d === 0 ? "opacity-100" : "opacity-0")}>
-                <span><span className="block text-xs font-semibold uppercase tracking-widest text-[#ff9a52]">{String(k + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span><span className="display mt-1 block text-2xl sm:text-3xl">{c.label}</span></span>
+                <span><span className="block text-xs font-semibold uppercase tracking-widest text-[#f08a8e]">{String(k + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span><span className="display mt-1 block text-2xl sm:text-3xl">{c.label}</span></span>
               </span>
             </button>
           );
@@ -587,7 +587,7 @@ export function CampusStrip() {
         {CAMPUS.map((c, k) => (
           <button key={c.src} onClick={() => setI(k)} aria-label={`Show ${c.label}`} aria-current={k === i} className="flex h-10 flex-1 items-center">
             <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/20">
-              {k === i && <span key={`${i}-${paused}`} className={cx("absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-violet to-[#ff9a52]", paused ? "w-full" : "campus-progress")} />}
+              {k === i && <span key={`${i}-${paused}`} className={cx("absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-violet to-[#f08a8e]", paused ? "w-full" : "campus-progress")} />}
               {k < i && <span className="absolute inset-0 bg-white/50" />}
             </span>
           </button>

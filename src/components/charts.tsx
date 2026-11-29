@@ -35,7 +35,7 @@ export function AreaChart({ points, format, label }: { points: { x: string; y: n
         <polyline points={line} fill="none" stroke="#1b60b1" strokeWidth="3" strokeLinejoin="round" />
         {points.map((p, i) => (
           <g key={p.x}>
-            <circle cx={xs(i)} cy={ys(p.y)} r="6" fill="#ff6a13" stroke="#0a1630" strokeWidth="2" />
+            <circle cx={xs(i)} cy={ys(p.y)} r="6" fill="#c0202a" stroke="#0a1630" strokeWidth="2" />
             <text x={xs(i)} y={H - 10} textAnchor={anchor(i)} fontSize="17" fill="#64748b">{p.x}</text>
             <text x={xs(i)} y={ys(p.y) - 14} textAnchor={anchor(i)} fontSize="17" fontWeight="600" fill="#0a1630">{format(p.y)}</text>
           </g>
@@ -60,7 +60,7 @@ export function Ring({ value, label, sub }: { value: number; label: string; sub?
   );
 }
 
-export const PALETTE = ["#1b60b1", "#ff6a13", "#0f9d8a", "#7c5cc4", "#e2574c", "#3a86c8", "#94a3b8", "#c08a1e"];
+export const PALETTE = ["#1b60b1", "#c0202a", "#0f9d8a", "#7c5cc4", "#e2574c", "#3a86c8", "#94a3b8", "#c08a1e"];
 
 /** Donut with a legend; each slice's value and share is listed as text. */
 export function Donut({ data, format = (v: number) => String(v), center }: { data: { label: string; value: number }[]; format?: (v: number) => string; center?: string }) {

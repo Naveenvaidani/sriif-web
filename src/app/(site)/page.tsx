@@ -17,7 +17,7 @@ export default function Home() {
       <Band bg="bg-[#f4f7fc]"><WhyBlock /></Band>
       <ImpactNetwork />
       <Band bg="bg-white"><JoinBlock /></Band>
-      <Band bg="bg-[#fff6ef]"><EventsBlock /></Band>
+      <Band bg="bg-[#fdf3f3]"><EventsBlock /></Band>
       <Band bg="bg-white"><StartupsBlock limit={6} /></Band>
       <Band bg="bg-[#f4f7fc]"><FacilitiesBlock /></Band>
       <CampusStrip />
