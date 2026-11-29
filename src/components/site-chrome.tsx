@@ -88,13 +88,13 @@ export function SiteHeader() {
       {open && (
         <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <nav aria-label="Mobile" className="drawer-in absolute inset-y-0 left-0 flex w-[84vw] max-w-sm flex-col overflow-y-auto overscroll-contain bg-[#f1f3f2] shadow-2xl">
-            <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-white shadow-md"><X size={22} aria-hidden /></button>
-            <div className="flex items-center gap-2 px-4 pb-6 pt-16">
-              <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-5 w-auto object-contain" />
+          <nav aria-label="Mobile" className="drawer-in absolute inset-y-0 left-0 flex w-[92vw] max-w-sm flex-col overflow-y-auto overscroll-contain bg-[#f1f3f2] shadow-2xl">
+            <div className="flex items-center gap-2 py-4 pl-4 pr-3">
+              <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-[18px] w-auto object-contain" />
               <span className="h-8 w-px shrink-0 bg-slate-300" aria-hidden />
-              <Image src={asset("/img/logo-c.png")} alt="" width={48} height={48} className="h-10 w-10 shrink-0 rounded-full bg-white shadow" />
+              <Image src={asset("/img/logo-c.png")} alt="" width={48} height={48} className="h-9 w-9 shrink-0 rounded-full bg-white shadow" />
               <span className="whitespace-nowrap text-[10px] font-bold leading-[1.3] text-brand">Sri Ramachandra<br />Innovation Incubation<br />Foundation</span>
+              <button onClick={() => setOpen(false)} aria-label="Close menu" className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent text-white"><X size={18} aria-hidden /></button>
             </div>
             <ul className="border-t border-dashed border-slate-300">
               {nav.map((n) => {
