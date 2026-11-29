@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Lock, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Lock, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -118,6 +118,12 @@ export function SiteHeader() {
               <li className="border-b border-dashed border-slate-300"><Link href="/login" onClick={() => setOpen(false)} className="flex min-h-[3.4rem] items-center px-4 text-[17px] text-slate-900">Login</Link></li>
               <li className="border-b border-dashed border-slate-300"><Link href="/incubation#apply" onClick={() => setOpen(false)} className="flex min-h-[3.4rem] items-center px-4 text-[17px] font-semibold text-accent">Apply for Incubation</Link></li>
             </ul>
+            <div className="mt-auto space-y-4 px-4 pb-8 pt-8 text-sm text-slate-600">
+              <p className="flex gap-3"><MapPin size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden />{brand.address}</p>
+              <a href={`mailto:${brand.email}`} className="flex items-center gap-3 hover:text-brand"><Mail size={18} className="shrink-0 text-brand" aria-hidden />{brand.email}</a>
+              <a href={`tel:${brand.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 hover:text-brand"><Phone size={18} className="shrink-0 text-brand" aria-hidden />{brand.phone}</a>
+              <div className="pt-2"><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-500">Follow SRIIF</p><SocialBadges /></div>
+            </div>
           </nav>
         </div>
       )}
