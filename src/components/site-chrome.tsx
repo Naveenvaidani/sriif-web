@@ -12,10 +12,14 @@ import { cx, LinkButton } from "./ui";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-3 xl:shrink-0">
-      <Image src={asset("/img/logo-sm.png")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full bg-white sm:h-14 sm:w-14 2xl:h-16 2xl:w-16" priority />
-      <span className="min-w-0 leading-tight">
-        <span className={cx("block max-w-[15rem] text-[15px] font-extrabold sm:max-w-none sm:text-base xl:w-[15.5rem] xl:max-w-none", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
+    <Link href="/" className="flex min-w-0 items-center gap-3 xl:shrink-0 xl:gap-2.5">
+      <Image src={asset("/img/logo-c.png")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full bg-white shadow-md ring-2 ring-brand/10 sm:h-14 sm:w-14 2xl:h-16 2xl:w-16" priority />
+      <span className="min-w-0">
+        {/* Phones: the full name on two even lines, one size, weight and colour. */}
+        <span className={cx("block text-[15px] font-extrabold leading-[1.25] tracking-[-0.01em] sm:hidden", light ? "text-white" : "text-brand-dark")}>
+          Sri Ramachandra Innovation<br />Incubation Foundation
+        </span>
+        <span className={cx("hidden max-w-none text-balance text-[15px] font-bold leading-[1.3] tracking-[-0.01em] sm:block xl:w-[15.5rem] xl:text-base", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
       </span>
     </Link>
   );
@@ -51,7 +55,7 @@ export function SiteHeader() {
   }, []);
   return (
     <header className={cx("sticky top-0 z-40 border-b bg-white transition-shadow", scrolled ? "border-slate-200 shadow-sm" : "border-transparent")}>
-      <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-2 px-4 py-3 2xl:gap-4">
+      <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5 xl:gap-1 xl:px-3 2xl:gap-4 2xl:px-4">
         <Logo />
         <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
           {nav.map((n) => (
@@ -71,9 +75,9 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-2 xl:flex">
           <AuthButton />
-          <LinkButton href="/apply" variant="accent" size="sm" className="whitespace-nowrap">Apply for Incubation</LinkButton>
+          <LinkButton href="/incubation#apply" variant="accent" size="sm" className="whitespace-nowrap">Apply for Incubation</LinkButton>
         </div>
-        <button className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100 xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}</button>
+        <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-dark text-white shadow-md transition hover:bg-brand xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}</button>
       </div>
       {open && (
         <nav aria-label="Mobile" className="max-h-[calc(100dvh-4.25rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 pb-6 xl:hidden">
@@ -94,7 +98,7 @@ export function SiteHeader() {
               )}
             </div>
           ))}
-          <div className="mt-4 flex flex-wrap gap-2"><AuthButton /><LinkButton href="/apply" variant="accent" size="sm">Apply for Incubation</LinkButton></div>
+          <div className="mt-4 flex flex-wrap gap-2"><AuthButton /><LinkButton href="/incubation#apply" variant="accent" size="sm">Apply for Incubation</LinkButton></div>
         </nav>
       )}
     </header>
@@ -131,8 +135,8 @@ export function SocialBadges({ dark }: { dark?: boolean }) {
 
 const FOOT: [string, [string, string][]][] = [
   ["About", [["About SRIIF", "/about"], ["Our team", "/about/team"], ["Board & advisors", "/about/board"], ["Partners", "/services/partners"], ["Portfolio startups", "/startups"], ["FAQs", "/faq"]]],
-  ["Programs", [["Pre-Incubation", "/incubation/pre-incubation"], ["Incubation", "/incubation/incubation"], ["Facilities", "/facilities"], ["Funding support", "/funding"], ["Apply for Incubation", "/apply"]]],
-  ["Get involved", [["Events calendar", "/events"], ["Media & Gallery", "/media"], ["Join Us", "/join"], ["Contact Us", "/contact"], ["Portal login", "/login"]]],
+  ["Programs", [["Pre-Incubation", "/incubation#pre-incubation"], ["Incubation", "/incubation#incubation"], ["Facilities", "/facilities"], ["Funding support", "/incubation#funding"], ["Government schemes", "/schemes"], ["Apply for Incubation", "/incubation#apply"]]],
+  ["Get involved", [["Events & Media", "/events"], ["Join Us", "/join"], ["Contact Us", "/contact"], ["Portal login", "/login"]]],
 ];
 
 export function SiteFooter() {
@@ -199,5 +203,5 @@ export function SectionHead({ label, title, mark, after, sub, center }: { label:
 }
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("mx-auto max-w-7xl px-4 py-16", className)}>{children}</div>;
+  return <div className={cx("mx-auto max-w-7xl overflow-x-clip px-4 py-16", className)}>{children}</div>;
 }

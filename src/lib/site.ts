@@ -49,25 +49,12 @@ export const nav: NavLink[] = [
   {
     label: "Programs",
     href: "/incubation",
-    children: [
-      { label: "Pre-Incubation (3 months)", href: "/incubation/pre-incubation" },
-      { label: "Incubation (6 months)", href: "/incubation/incubation" },
-      { label: "Funding support", href: "/funding" },
-      { label: "Apply for Incubation", href: "/apply" },
-    ],
   },
   {
     label: "Facilities",
     href: "/facilities",
-    children: [
-      { label: "All facilities", href: "/facilities" },
-      { label: "Co-working space", href: "/services/co-working" },
-      { label: "Lab & Research", href: "/services/labs" },
-      { label: "Partnered services", href: "/services" },
-    ],
   },
-  { label: "Events", href: "/events" },
-  { label: "Media & Gallery", href: "/media" },
+  { label: "Events & Media", href: "/events" },
   { label: "Join Us", href: "/join" },
   { label: "Contact Us", href: "/contact" },
 ];
@@ -118,7 +105,7 @@ export const programs: Program[] = [
     title: "Pre-Incubation",
     duration: "3 months",
     desc: "Validate the idea, build a first prototype and shape the business model before you commit to full incubation.",
-    img: `${BASE}/img/preincubation.webp`,
+    img: `${BASE}/img/ai/pre-incubation.webp`,
     stage: "Idea stage",
     bullets: ["Idea validation workshops", "Prototype development support", "Business model structuring", "Mentor reviews"],
     eligibility: ["Students, faculty, alumni or outside founders", "An idea or early prototype (TRL 1–3)", "Company registration not needed yet"],
@@ -129,7 +116,7 @@ export const programs: Program[] = [
     title: "Incubation",
     duration: "6 months",
     desc: "A seat on campus, lab infrastructure and intensive commercialization support while you build and launch.",
-    img: `${BASE}/img/incubation.webp`,
+    img: `${BASE}/img/ai/incubation.webp`,
     stage: "Prototype to revenue",
     bullets: ["Dedicated seat or cabin", "Lab, instrument and hospital access", "Commercialization, legal, IP and GST support", "Investor demo days"],
     eligibility: ["Registered startup (Pvt Ltd or LLP)", "Working prototype (TRL 4 or above)", "At least one full-time founder on campus"],
@@ -146,32 +133,32 @@ export const journey = [
 ];
 
 export const facilities = [
-  { title: "Co-working Space", tag: "30 seats", desc: "Desks, cabins and cubicles with internet access.", img: `${BASE}/img/cowork1.webp` },
+  { title: "Co-working Space", tag: "Co-working", desc: "Desks, cabins and cubicles with internet access.", img: `${BASE}/img/cowork1.webp` },
   { title: "Instrument Facility", tag: "Wet lab", desc: "RT-PCR, -80 °C freezers and tools.", img: `${BASE}/img/lab.webp` },
-  { title: "Board Room", tag: "30 people", desc: "Bookable rooms with video-conferencing.", img: `${BASE}/img/cowork.webp` },
+  { title: "Board Room", tag: "Meetings", desc: "Bookable rooms with video-conferencing.", img: `${BASE}/img/cowork.webp` },
   { title: "Hospital access", tag: "On request", desc: "1200-bed tertiary hospital; shared analytical instruments billed by usage.", img: `${BASE}/img/hospital.webp` },
   { title: "Clinical", tag: "Testing lab", desc: "CDSCO-approved clinical trial facility for testing and trials.", img: `${BASE}/img/clinical.webp` },
   { title: "Instrumentation lab", tag: "Shared", desc: "Instrumentation lab and GLP-accredited small animal facility.", img: `${BASE}/img/instrument.webp` },
 ];
 
-export const partners: { title: string; tag: string; desc: string; url: string }[] = [
-  { title: "Startup TN", tag: "Government", desc: "Tamil Nadu startup mission: schemes, grants and recognition.", url: "https://startuptn.in" },
-  { title: "BIRAC BioNEST", tag: "Government", desc: "Biotech incubation support from the DBT, Government of India.", url: "https://birac.nic.in" },
-  { title: "DST – NIDHI", tag: "Government", desc: "National initiative for developing and harnessing innovations.", url: "https://nidhi.dst.gov.in" },
-  { title: "Startup India", tag: "Government", desc: "DPIIT recognition and national startup programmes.", url: "https://www.startupindia.gov.in" },
-  { title: "IIT Madras Research Park", tag: "Academic", desc: "Research collaboration and deep-tech networks.", url: "https://respark.iitm.ac.in" },
-  { title: "Angel Network", tag: "Investor", desc: "Angel investors who attend SRIIF Demo Days.", url: "" },
-  { title: "MedTech Council", tag: "Industry", desc: "Industry partners for pilots and clinical validation.", url: "" },
-  { title: "Cloud & software partners", tag: "Technology", desc: "Cloud credits and discounted tools for incubatees.", url: "" },
+/** Partners with public evidence of working with SRIIF (Nov 2026). img = real photo, logo = official mark. */
+export const partners: { title: string; tag: string; desc: string; url: string; img: string; logo?: string }[] = [
+  { title: "BIRAC BioNEST", tag: "Government · Funding", desc: "SRIIF is a BIRAC BioNEST bio-incubator, Department of Biotechnology, Government of India.", url: "https://birac.nic.in", img: `${BASE}/img/sriher/lab-01.webp`, logo: `${BASE}/img/logos/birac.png` },
+  { title: "StartupTN", tag: "Government · Ecosystem", desc: "Tamil Nadu startup mission. SRIIF co-hosted the Incubators Ecosystem Enablers meet with StartupTN.", url: "https://startuptn.in", img: `${BASE}/img/sriher/about-02.webp`, logo: `${BASE}/img/logos/startuptn.png` },
+  { title: "Sri Ramachandra (SRIHER)", tag: "Host institution", desc: "Hospital, clinical trials facility, GLP animal facility and labs across twelve faculties.", url: "https://sriramachandra.edu", img: `${BASE}/img/sriher/hospital-03.webp`, logo: `${BASE}/img/logos/sriher.png` },
+  { title: "C-CAMP", tag: "Ecosystem · Tech transfer", desc: "Co-hosted a Technology Transfer Awareness Programme at SRIHER with SRIIF.", url: "https://www.ccamp.res.in", img: `${BASE}/img/sriher/event-03.webp` },
+  { title: "Inger Therapeutics", tag: "Industry · Incubatee", desc: "Suprabody ligand discovery startup; co-hosts SRIIF's hands-on HPLC workshop.", url: "", img: `${BASE}/img/sriher/lab-02.webp` },
+  { title: "Startup India & DST NIDHI", tag: "Government · Schemes", desc: "Seed Fund, NIDHI EIR and NIDHI PRAYAS: schemes SRIIF helps founders apply to.", url: "https://www.startupindia.gov.in", img: `${BASE}/img/ai/fund-gov.webp`, logo: `${BASE}/img/logos/startup-india.png` },
 ];
 
+/** img: AI photo per service (public/img/ai/svc-*.webp). */
 export const partneredServices = [
-  { title: "Legal & IP", desc: "Patent filing, trademarks, contracts and compliance through empanelled firms." },
-  { title: "Accounting & GST", desc: "Bookkeeping, GST filing and ROC compliance at incubatee rates." },
-  { title: "Regulatory Connect", desc: "CDSCO, ethics committee and biosafety guidance for health products." },
-  { title: "Cloud & software credits", desc: "Cloud credits and discounted tools from partner companies." },
-  { title: "Clinical samples & data", desc: "Access to clinical samples and data under institute approvals." },
-  { title: "Pharma consultants", desc: "Advice from pharma and medtech industry consultants." },
+  { title: "Legal & IP", img: `${BASE}/img/ai/svc-legal.webp`, desc: "Patent filing, trademarks, contracts and compliance through empanelled firms." },
+  { title: "Accounting & GST", img: `${BASE}/img/ai/svc-accounting.webp`, desc: "Bookkeeping, GST filing and ROC compliance at incubatee rates." },
+  { title: "Regulatory Connect", img: `${BASE}/img/ai/svc-regulatory.webp`, desc: "CDSCO, ethics committee and biosafety guidance for health products." },
+  { title: "Cloud & software credits", img: `${BASE}/img/ai/svc-cloud.webp`, desc: "Cloud credits and discounted tools from partner companies." },
+  { title: "Clinical samples & data", img: `${BASE}/img/ai/svc-clinical.webp`, desc: "Access to clinical samples and data under institute approvals." },
+  { title: "Pharma consultants", img: `${BASE}/img/ai/svc-pharma.webp`, desc: "Advice from pharma and medtech industry consultants." },
 ];
 
 export const team = [
@@ -180,6 +167,17 @@ export const team = [
   { name: "Mr. S. Venkat", role: "Head – Mentor Network", desc: "Connects startups with domain mentors.", img: "" },
   { name: "Ms. P. Harish", role: "Community Lead", desc: "Events, founder meetups and outreach.", img: "" },
 ];
+
+/** Focus sectors, from SRIIC's page on sriramachandra.edu (Nov 2026). */
+export const focusSectors = [
+  { title: "Healthcare", img: `${BASE}/img/ai/sector-healthcare.webp`, items: ["Medical devices", "Diagnostic kits", "Drug discovery", "AI & ML in healthcare", "Digital health", "Vaccines & therapeutics", "AMR", "One Health"] },
+  { title: "Assistive technology", img: `${BASE}/img/ai/sector-assistive.webp`, items: ["Mobility & independence", "Sensory aids", "Communication & interaction", "Education & assessment"] },
+  { title: "Sports science", img: `${BASE}/img/ai/sector-sports.webp`, items: ["Sports devices", "Wearables", "Sports nutrition", "Sports psychology", "Sports medicine"] },
+  { title: "Climate & sustainability", img: `${BASE}/img/ai/sector-climate.webp`, items: ["Air, water & soil quality", "Energy", "Carbon management", "Food & agriculture", "Waste management"] },
+];
+
+/** Grants and schemes SRIIF has helped startups apply to. */
+export const schemes = ["NIDHI EIR", "NIDHI PRAYAS", "BIRAC", "Startup India Seed Fund", "TANSEED", "TANFUND", "EDII"];
 
 export const funding = [
   { title: "Seed grants", desc: "Early grants for proof of concept through BIRAC BioNEST and Startup TN schemes." },

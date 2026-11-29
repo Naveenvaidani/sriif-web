@@ -69,7 +69,7 @@ export function WhatsOnRail() {
     <>
       <button onClick={() => setOpen(true)} aria-expanded={open} aria-controls="whatson-panel"
         className="no-print fixed bottom-4 right-4 z-30 flex min-h-12 items-center gap-2 rounded-full bg-brand-dark px-4 text-xs font-semibold uppercase tracking-wider text-white shadow-lg hover:bg-brand md:bottom-auto md:right-0 md:top-1/2 md:min-h-0 md:-translate-y-1/2 md:rounded-l-xl md:rounded-r-none md:px-2.5 md:py-4 md:[writing-mode:vertical-rl]">
-        <CalendarDays size={16} className="text-accent md:rotate-90" aria-hidden />Upcoming events{list.length > 0 && <span className="rounded-full bg-accent px-1.5 py-0.5 text-brand-dark [writing-mode:horizontal-tb]">{list.length}</span>}
+        <CalendarDays size={16} className="text-accent md:rotate-90" aria-hidden /><span className="sr-only md:not-sr-only">Upcoming events</span>{list.length > 0 && <span className="rounded-full bg-accent px-1.5 py-0.5 text-brand-dark [writing-mode:horizontal-tb]">{list.length}</span>}
       </button>
       {open && <div className="fixed inset-0 z-40 bg-slate-900/40" onClick={() => setOpen(false)} aria-hidden />}
       <aside id="whatson-panel" aria-label="Upcoming events" aria-hidden={!open}

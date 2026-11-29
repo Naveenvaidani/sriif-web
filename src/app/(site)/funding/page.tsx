@@ -1,25 +1,15 @@
+import { FundingBlock } from "@/components/funding-block";
 import { CtaBlock } from "@/components/sections";
-import { Container, PageHero, SectionHead } from "@/components/site-chrome";
-import { funding } from "@/lib/site";
+import { PageHero } from "@/components/site-chrome";
 
 export const metadata = { title: "Funding" };
 
 export default function Funding() {
   return (
     <>
-      <PageHero eyebrow="Funding" title="Grants, angels and government schemes" sub="SRIIF connects incubated startups to grants and investors. Investors meet startups through SRIIF events, not through the portal." img="/img/herohome.webp" />
-      <Container>
-        <SectionHead label="Support" title="How we help you raise" />
-        <div className="grid gap-5 md:grid-cols-2">
-          {funding.map((f) => (
-            <div key={f.title} className="rounded-xl border border-slate-200 bg-white p-6">
-              <p className="text-lg font-semibold text-brand-dark">{f.title}</p>
-              <p className="mt-1 text-sm text-slate-600">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </Container>
-      <CtaBlock />
+      <PageHero eyebrow="Funding" title="Grants, angels and government schemes" sub="SRIIF connects incubated startups to grants and investors. Investors meet startups through SRIIF events, not through the portal." img="/img/ai/fund-hero.webp" />
+      <FundingBlock />
+      <CtaBlock title="Get funding-ready with SRIIF" sub="We help incubated startups prepare grant proposals and pitch decks, and introduce them to investors at our events." label="Apply for incubation" label2="See government schemes" href2="/schemes" />
     </>
   );
 }

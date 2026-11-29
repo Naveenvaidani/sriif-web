@@ -237,7 +237,7 @@ export type Inquiry = {
 };
 
 // ── Website content managed from Admin → Website content ──
-export type EventCategory = "Demo Day" | "Workshop" | "Investor Connect" | "Meetup" | "Hackathon" | "Clinic";
+export type EventCategory = "Demo Day" | "Workshop" | "Investor Connect" | "Meetup" | "Hackathon" | "Clinic" | "Conference" | "Programme";
 export type SiteEvent = {
   id: string;
   title: string;
@@ -248,6 +248,7 @@ export type SiteEvent = {
   summary: string;
   details: string;
   registerUrl: string;
+  img?: string; // event photo
   brochure?: { name: string; data: string }; // uploaded PDF (data URL); otherwise a printable brochure is generated
 };
 export type GalleryCategory = "Demo days" | "Workshops" | "MoU signings" | "Visitor delegations" | "Press";
@@ -257,10 +258,15 @@ export type Kpi = { id: string; label: string; value: string; note: string; auto
 export type Popup = { enabled: boolean; title: string; body: string; ctaLabel: string; ctaHref: string; version: number };
 export type Person = { id: string; name: string; role: string; bio: string; img: string };
 export type Social = { linkedin: string; x: string; instagram: string; youtube: string };
-export type Slide = { id: string; title: string; sub: string; img: string; ctaLabel: string; ctaHref: string; show: boolean };
+/** Hero slide: background is the video when set, otherwise the image. */
+export type Slide = { id: string; title: string; sub: string; img: string; video?: string; ctaLabel: string; ctaHref: string; show: boolean };
+/** Optional background videos for home sections (links to .mp4 files). */
+export type SectionMedia = { about?: string; programs?: string; cta?: string };
+/** Lab equipment shown on the Facilities page (name, short description, photo). */
+export type Equipment = { id: string; name: string; desc: string; img: string; show: boolean };
 /** Startup shown on the home page; clicking opens its own website. */
 export type Showcase = { id: string; name: string; sector: string; desc: string; stage: string; year: string; logo: string; website: string; show: boolean };
-export type Cms = { popup: Popup; kpis: Kpi[]; events: SiteEvent[]; gallery: GalleryItem[]; testimonials: Testimonial[]; board: Person[]; social: Social; slides: Slide[]; showcase: Showcase[]; billing: Billing };
+export type Cms = { popup: Popup; kpis: Kpi[]; events: SiteEvent[]; gallery: GalleryItem[]; testimonials: Testimonial[]; board: Person[]; social: Social; slides: Slide[]; showcase: Showcase[]; equipment?: Equipment[]; media?: SectionMedia; billing: Billing };
 export type AuditEntry = { at: string; by: string; action: string };
 
 export type DB = {

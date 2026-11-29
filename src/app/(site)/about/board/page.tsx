@@ -10,7 +10,7 @@ export default function Board() {
     <>
       <PageHero eyebrow="About us" title="Board & advisors" sub={about.governance} />
       <BoardBlock />
-      <CtaBlock />
+      <CtaBlock title="Guided by experienced advisors" sub="Startups at SRIIF get advice from leaders in medicine, research and industry." label2="Become a mentor" href2="/join?role=Mentor" />
     </>
   );
 }

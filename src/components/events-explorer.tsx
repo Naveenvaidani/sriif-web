@@ -20,7 +20,7 @@ export function EventsExplorer() {
   const base = t || events[0]?.date || "2026-01-01";
   const ym = picked ?? { y: Number(base.slice(0, 4)), m: Number(base.slice(5, 7)) - 1 };
   const [day, setDay] = useState<string | null>(null);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("Upcoming");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
 
   const byDate = useMemo(() => {
     const m = new Map<string, number>();

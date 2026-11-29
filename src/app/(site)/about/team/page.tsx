@@ -9,7 +9,7 @@ export default function Team() {
       <PageHero eyebrow="About us" title="Our team" sub="The program team that runs SRIIF day to day, and the mentors who guide our founders." />
       <TeamBlock />
       <MentorsBlock />
-      <CtaBlock />
+      <CtaBlock title="Work with the people behind SRIIF" sub="Our team guides every startup from first pitch to portal onboarding." label2="Contact the team" href2="/contact" />
     </>
   );
 }

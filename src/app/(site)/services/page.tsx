@@ -15,7 +15,7 @@ const items = [
 export default function Services() {
   return (
     <>
-      <PageHero eyebrow="Services" title="Support for every stage" sub="What SRIIF startups get beyond a desk." img="/img/cowork1.webp" />
+      <PageHero eyebrow="Services" title="Support for every stage" sub="What SRIIF startups get beyond a desk." img="/img/sriher/lab-08.webp" />
       <Container>
         <div className="grid gap-5 md:grid-cols-2">
           {items.map((i) => (
@@ -26,7 +26,7 @@ export default function Services() {
           ))}
         </div>
       </Container>
-      <CtaBlock />
+      <CtaBlock title="Everything your startup needs, on one campus" sub="Mentors, partnered services, co-working and labs come with incubation at SRIIF." />
     </>
   );
 }

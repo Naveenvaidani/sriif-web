@@ -7,11 +7,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { GALLERY_CATS } from "@/components/gallery";
 import { Badge, Button, Card, cx, Field, Modal, PageTitle, readFile, Table } from "@/components/ui";
+import { seed } from "@/lib/seed";
 import { fmtDate, uid, useStore } from "@/lib/store";
 import type { Cms, EventCategory } from "@/lib/types";
 
-const TABS = ["Hero slider", "Startup showcase", "Pop-up", "Impact numbers", "Events", "Gallery", "Testimonials", "Board", "Social links"] as const;
-const EVENT_CATS: EventCategory[] = ["Demo Day", "Workshop", "Investor Connect", "Meetup", "Hackathon", "Clinic"];
+const TABS = ["Hero slider", "Startup showcase", "Equipment", "Section videos", "Pop-up", "Impact numbers", "Events", "Gallery", "Testimonials", "Board", "Social links"] as const;
+const EVENT_CATS: EventCategory[] = ["Demo Day", "Workshop", "Investor Connect", "Meetup", "Hackathon", "Clinic", "Conference", "Programme"];
 const MAX_IMG = 800_000;
 const MAX_PDF = 1_500_000;
 
@@ -79,15 +80,17 @@ export default function CmsPage() {
   const { db, update } = useStore();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Hero slider");
   const cms = db.cms;
-  type Coll = "kpis" | "events" | "gallery" | "testimonials" | "board" | "slides" | "showcase";
+  type Coll = "kpis" | "events" | "gallery" | "testimonials" | "board" | "slides" | "showcase" | "equipment";
   const save = (coll: Coll, label: string) => (r: Row) => update((d) => {
+    if (coll === "equipment") d.cms.equipment ??= structuredClone(seed.cms.equipment ?? []);
     const list = d.cms[coll] as unknown as Row[];
     const i = list.findIndex((x) => x.id === r.id);
     if (i >= 0) list[i] = r; else list.push(r);
   }, `Website: saved ${label}`);
-  const del = (coll: Coll, label: string) => (id: string) => update((d) => { (d.cms[coll] as unknown as Row[]).splice((d.cms[coll] as unknown as Row[]).findIndex((x) => x.id === id), 1); }, `Website: deleted ${label}`);
-  const rows = <K extends Coll>(k: K) => cms[k] as unknown as Row[];
+  const del = (coll: Coll, label: string) => (id: string) => update((d) => { if (coll === "equipment") d.cms.equipment ??= structuredClone(seed.cms.equipment ?? []); (d.cms[coll] as unknown as Row[]).splice((d.cms[coll] as unknown as Row[]).findIndex((x) => x.id === id), 1); }, `Website: deleted ${label}`);
+  const rows = <K extends Coll>(k: K) => (cms[k] ?? (k === "equipment" ? seed.cms.equipment : []) ?? []) as unknown as Row[];
   const move = (coll: Coll) => (id: string, dir: -1 | 1) => update((d) => {
+    if (coll === "equipment") d.cms.equipment ??= structuredClone(seed.cms.equipment ?? []);
     const list = d.cms[coll] as unknown as Row[];
     const i = list.findIndex((x) => x.id === id), j = i + dir;
     if (i < 0 || j < 0 || j >= list.length) return;
@@ -107,12 +110,34 @@ export default function CmsPage() {
       </div>
 
       {tab === "Hero slider" && (
-        <Editor title="Hero slides" rows={rows("slides")} head={["Image", "Slide", "Button", "Status"]} onMove={move("slides")}
-          cells={(r) => [r.img ? <Image key="i" src={String(r.img)} alt="" width={96} height={54} className="h-14 w-24 rounded object-cover" unoptimized /> : "—", <span key="t"><b>{String(r.title)}</b><span className="block max-w-sm text-xs text-slate-500">{String(r.sub)}</span></span>, `${String(r.ctaLabel)} → ${String(r.ctaHref)}`, shown(r)]}
-          fields={[{ key: "title", label: "Headline", required: true, wide: true }, { key: "sub", label: "Sub-text", type: "textarea" }, { key: "ctaLabel", label: "Button label" }, { key: "ctaHref", label: "Button link", hint: "e.g. /apply or https://…" }, { key: "img", label: "Background image", type: "image", hint: "Wide photo, JPG under 800 KB" }, { key: "show", label: "Show this slide", type: "checkbox" }]}
+        <Editor title="Hero slides" rows={rows("slides")} head={["Media", "Slide", "Button", "Status"]} onMove={move("slides")}
+          cells={(r) => [r.video ? <Badge key="i" tone="green">Video</Badge> : r.img ? <Image key="i" src={String(r.img)} alt="" width={96} height={54} className="h-14 w-24 rounded object-cover" unoptimized /> : "—", <span key="t"><b>{String(r.title)}</b><span className="block max-w-sm text-xs text-slate-500">{String(r.sub)}</span></span>, `${String(r.ctaLabel)} → ${String(r.ctaHref)}`, shown(r)]}
+          fields={[{ key: "title", label: "Headline", required: true, wide: true }, { key: "sub", label: "Sub-text", type: "textarea" }, { key: "ctaLabel", label: "Button label" }, { key: "ctaHref", label: "Button link", hint: "e.g. /apply or https://…" }, { key: "img", label: "Background image", type: "image", hint: "Wide photo, JPG under 800 KB. Also used as the video poster." }, { key: "video", label: "Background video (optional)", hint: "Link to an .mp4 file, e.g. /img/ai/hero.mp4 or https://…/clip.mp4. Plays muted and looped instead of the image.", wide: true }, { key: "show", label: "Show this slide", type: "checkbox" }]}
           blank={() => ({ id: uid(), title: "", sub: "", ctaLabel: "Learn more", ctaHref: "/", img: "", show: true })} onSave={save("slides", "hero slide")} onDelete={del("slides", "hero slide")} />
       )}
-      {tab === "Hero slider" && <p className="mt-3 text-sm text-slate-500">Slides rotate every 6 seconds on the home page, in this order. Visitors can pause them.</p>}
+      {tab === "Hero slider" && <p className="mt-3 text-sm text-slate-500">Add as many slides as you like. Each slide shows its video, or its image with a slow zoom. Slides rotate every 6 seconds in this order; visitors can pause them.</p>}
+
+      {tab === "Section videos" && (
+        <Card title="Background videos">
+          <p className="mb-4 text-sm text-slate-600">Paste a link to an .mp4 file (for example /img/ai/programs.mp4 or https://…/clip.mp4). Videos play muted and looped. Leave empty to show the photo.</p>
+          <div className="grid gap-4">
+            {([["about", "About section (replaces the photo)"], ["programs", "Programs section background"], ["cta", "Final “Ready to turn your idea…” band"]] as const).map(([k, label]) => (
+              <Field key={k} label={label}>
+                <input className="field" placeholder="No video: photo is shown" defaultValue={cms.media?.[k] ?? ""}
+                  onBlur={(e) => { const v = e.target.value.trim(); if (v === (cms.media?.[k] ?? "")) return; update((d) => { d.cms.media = { ...d.cms.media, [k]: v || undefined }; }, `Website: ${v ? "set" : "removed"} ${k} video`); }} />
+              </Field>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-slate-500">Saves when you leave the box.</p>
+        </Card>
+      )}
+
+      {tab === "Equipment" && (
+        <Editor title="Lab equipment" rows={rows("equipment")} head={["Photo", "Equipment", "Facilities page"]} onMove={move("equipment")}
+          cells={(r) => [r.img ? <Image key="i" src={String(r.img)} alt="" width={96} height={64} className="h-14 w-20 rounded object-cover" unoptimized /> : "—", <span key="n"><b>{String(r.name)}</b><span className="block max-w-md text-xs text-slate-500">{String(r.desc)}</span></span>, shown(r)]}
+          fields={[{ key: "name", label: "Name", required: true, wide: true }, { key: "desc", label: "Short description", type: "textarea", required: true }, { key: "img", label: "Photo", type: "image", hint: "Photo of the instrument, JPG under 800 KB" }, { key: "show", label: "Show on Facilities page", type: "checkbox" }]}
+          blank={() => ({ id: uid(), name: "", desc: "", img: "", show: true })} onSave={save("equipment", "equipment")} onDelete={del("equipment", "equipment")} />
+      )}
 
       {tab === "Startup showcase" && (
         <Editor title="Showcase startups" rows={rows("showcase")} head={["Startup", "Sector", "Website", "Home page"]} onMove={move("showcase")}

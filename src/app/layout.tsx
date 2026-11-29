@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Anton, Figtree, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
-const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap" });
-const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400", display: "swap" });
+const figtree = Plus_Jakarta_Sans({ variable: "--font-figtree", subsets: ["latin"], display: "swap" });
+const anton = Bricolage_Grotesque({ variable: "--font-anton", subsets: ["latin"], weight: ["600", "800"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
