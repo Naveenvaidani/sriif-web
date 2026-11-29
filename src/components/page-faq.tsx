@@ -7,11 +7,11 @@ import { Container } from "./site-chrome";
 import { cx } from "./ui";
 
 const THEMES = {
-  violet: { bg: "bg-[#f3efff]", dot: "bg-violet", open: "ring-violet/40" },
-  teal: { bg: "bg-[#eafbf3]", dot: "bg-teal", open: "ring-teal/40" },
-  peach: { bg: "bg-[#fff4ea]", dot: "bg-[#f2a65a]", open: "ring-[#f2a65a]/40" },
-  sky: { bg: "bg-[#eaf4ff]", dot: "bg-[#2f6fd6]", open: "ring-[#2f6fd6]/40" },
-  rose: { bg: "bg-[#fff0f4]", dot: "bg-[#e0627a]", open: "ring-[#e0627a]/40" },
+  violet: { bg: "bg-[#eef2fb]", dot: "bg-violet", open: "ring-violet/40" },
+  teal: { bg: "bg-[#f4f7fc]", dot: "bg-teal", open: "ring-teal/40" },
+  peach: { bg: "bg-[#fff4ea]", dot: "bg-[#f1931d]", open: "ring-[#f1931d]/40" },
+  sky: { bg: "bg-[#eaf4ff]", dot: "bg-[#1b60b1]", open: "ring-[#1b60b1]/40" },
+  rose: { bg: "bg-[#fdf1ec]", dot: "bg-[#ff6a13]", open: "ring-[#ff6a13]/40" },
 } as const;
 
 /** FAQs for one page, in a two-column layout: heading on the left, accordion on the right. */

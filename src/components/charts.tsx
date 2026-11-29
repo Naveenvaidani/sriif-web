@@ -32,12 +32,12 @@ export function AreaChart({ points, format, label }: { points: { x: string; y: n
         {[0.5, 1].map((g) => <line key={g} x1={PX} x2={W - PX} y1={ys(max * g)} y2={ys(max * g)} stroke="#e2e8f0" strokeDasharray="4 4" />)}
         <line x1={PX} x2={W - PX} y1={H - PB} y2={H - PB} stroke="#cbd5e1" />
         <polygon points={`${xs(0)},${H - PB} ${line} ${xs(n - 1)},${H - PB}`} fill="rgb(11 60 111 / 0.12)" />
-        <polyline points={line} fill="none" stroke="#0b3c6f" strokeWidth="3" strokeLinejoin="round" />
+        <polyline points={line} fill="none" stroke="#1b60b1" strokeWidth="3" strokeLinejoin="round" />
         {points.map((p, i) => (
           <g key={p.x}>
-            <circle cx={xs(i)} cy={ys(p.y)} r="6" fill="#f5a623" stroke="#071f3a" strokeWidth="2" />
+            <circle cx={xs(i)} cy={ys(p.y)} r="6" fill="#ff6a13" stroke="#0a1630" strokeWidth="2" />
             <text x={xs(i)} y={H - 10} textAnchor={anchor(i)} fontSize="17" fill="#64748b">{p.x}</text>
-            <text x={xs(i)} y={ys(p.y) - 14} textAnchor={anchor(i)} fontSize="17" fontWeight="600" fill="#071f3a">{format(p.y)}</text>
+            <text x={xs(i)} y={ys(p.y) - 14} textAnchor={anchor(i)} fontSize="17" fontWeight="600" fill="#0a1630">{format(p.y)}</text>
           </g>
         ))}
       </svg>
@@ -53,14 +53,14 @@ export function Ring({ value, label, sub }: { value: number; label: string; sub?
     <div className="flex items-center gap-4">
       <svg viewBox="0 0 84 84" className="h-20 w-20 shrink-0 -rotate-90" aria-hidden>
         <circle cx="42" cy="42" r={r} fill="none" stroke="#e2e8f0" strokeWidth="10" />
-        <circle cx="42" cy="42" r={r} fill="none" stroke="#0b3c6f" strokeWidth="10" strokeDasharray={`${(v / 100) * c} ${c}`} strokeLinecap="round" />
+        <circle cx="42" cy="42" r={r} fill="none" stroke="#1b60b1" strokeWidth="10" strokeDasharray={`${(v / 100) * c} ${c}`} strokeLinecap="round" />
       </svg>
       <div><p className="text-2xl font-bold tabular-nums text-slate-900">{v}%</p><p className="text-sm font-medium text-slate-700">{label}</p>{sub && <p className="text-xs text-slate-500">{sub}</p>}</div>
     </div>
   );
 }
 
-export const PALETTE = ["#0b3c6f", "#f5a623", "#0f9d8a", "#7c5cc4", "#e2574c", "#3a86c8", "#94a3b8", "#c08a1e"];
+export const PALETTE = ["#1b60b1", "#ff6a13", "#0f9d8a", "#7c5cc4", "#e2574c", "#3a86c8", "#94a3b8", "#c08a1e"];
 
 /** Donut with a legend; each slice's value and share is listed as text. */
 export function Donut({ data, format = (v: number) => String(v), center }: { data: { label: string; value: number }[]; format?: (v: number) => string; center?: string }) {
@@ -78,7 +78,7 @@ export function Donut({ data, format = (v: number) => String(v), center }: { dat
             return <circle key={d.label} cx="50" cy="50" r={r} fill="none" stroke={PALETTE[i % PALETTE.length]} strokeWidth="16" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-offs[i]} />;
           })}
         </g>
-        <text x="50" y="54" textAnchor="middle" fontSize="17" fontWeight="700" fill="#071f3a">{center ?? format(total)}</text>
+        <text x="50" y="54" textAnchor="middle" fontSize="17" fontWeight="700" fill="#0a1630">{center ?? format(total)}</text>
       </svg>
       <ul className="grid min-w-0 flex-1 gap-1.5 text-sm">
         {data.map((d, i) => (
@@ -115,7 +115,7 @@ export function Columns({ labels, series, format = (v: number) => String(v) }: {
                 return (
                   <g key={s.name}>
                     <rect x={x0 + k * bw} y={H - B - h} width={bw - 3} height={h} rx="3" fill={PALETTE[k % PALETTE.length]} />
-                    {v > 0 && <text x={x0 + k * bw + (bw - 3) / 2} y={H - B - h - 5} textAnchor="middle" fontSize="17" fontWeight="600" fill="#071f3a">{format(v)}</text>}
+                    {v > 0 && <text x={x0 + k * bw + (bw - 3) / 2} y={H - B - h - 5} textAnchor="middle" fontSize="17" fontWeight="600" fill="#0a1630">{format(v)}</text>}
                   </g>
                 );
               })}

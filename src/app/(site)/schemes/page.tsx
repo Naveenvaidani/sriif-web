@@ -9,12 +9,12 @@ import { asset } from "@/lib/site";
 
 export const metadata = { title: "Schemes" };
 
-const BG = ["bg-[#f3efff]", "bg-[#eafbf3]", "bg-[#fff4ea]", "bg-[#eaf4ff]", "bg-[#fff0f4]"];
+const BG = ["bg-[#eef2fb]", "bg-[#f4f7fc]", "bg-[#fff4ea]", "bg-[#eaf4ff]", "bg-[#fdf1ec]"];
 
 export default function Schemes() {
   return (
     <>
-      <PageHero eyebrow="Funding · Schemes" title="Government schemes for your startup" sub="Grants, fellowships and investor access from central and Tamil Nadu programmes. Here is what each scheme offers, who can apply and how to register. SRIIF's schemes desk helps incubated startups prepare their applications." img="/img/ai/fund-gov.webp">
+      <PageHero eyebrow="Funding · Schemes" title="Government schemes for your startup" sub="Grants, fellowships and investor access from central and Tamil Nadu programmes. Here is what each scheme offers, who can apply and how to register. SRIIF's schemes desk helps incubated startups prepare their applications." img="/img/stock/fund-gov.webp">
         <div className="flex flex-wrap gap-2">
           <LinkButton href="#help" variant="accent">Get help applying</LinkButton>
           <LinkButton href="#nidhi" variant="outline" className="bg-white">Browse schemes</LinkButton>

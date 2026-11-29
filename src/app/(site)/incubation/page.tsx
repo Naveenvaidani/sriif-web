@@ -13,9 +13,9 @@ export const metadata = { title: "Programs" };
 export default function Incubation() {
   return (
     <>
-      <PageHero eyebrow="Programs & cohorts" title="Two ways to incubate with SRIIF" sub="Pre-Incubation (3 months) and Incubation (6 months). Each has clear eligibility, deliverables and a review at the end." img="/img/ai/fund-hero.webp" />
+      <PageHero eyebrow="Programs & cohorts" title="Two ways to incubate with SRIIF" sub="Pre-Incubation (3 months) and Incubation (6 months). Each has clear eligibility, deliverables and a review at the end." img="/img/stock/fund-hero.webp" />
       {programs.map((p, i) => (
-        <section key={p.slug} id={p.slug === "pre-incubation" ? "pre-incubation" : "incubation"} className={`scroll-mt-32 py-16 ${i % 2 ? "bg-[#eafbf3]" : ""}`}>
+        <section key={p.slug} id={p.slug === "pre-incubation" ? "pre-incubation" : "incubation"} className={`scroll-mt-32 py-16 ${i % 2 ? "bg-[#f4f7fc]" : ""}`}>
           <Container className="grid items-start gap-10 py-0 lg:grid-cols-2">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl lg:sticky lg:top-32">
               <Image src={p.img} alt={p.title} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />

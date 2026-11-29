@@ -3,6 +3,7 @@
 // Public-site blocks whose content is managed from Admin → Website content (db.cms).
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Quote } from "lucide-react";
 import Link from "next/link";
+import { CountUp } from "./count-up";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { JOIN_ROLES } from "@/lib/seed";
@@ -50,7 +51,7 @@ export function ImpactBlock() {
           {kpis.map((k) => (
             <div key={k.id} className="flex flex-col lg:px-8 lg:first:pl-0">
               <dt className="order-2 mt-2 text-sm font-semibold text-white">{k.label}</dt>
-              <dd className="display order-1 text-5xl tabular-nums text-accent md:text-6xl">{k.value}</dd>
+              <dd className="display order-1 text-5xl tabular-nums text-accent md:text-6xl"><CountUp value={k.value} /></dd>
               <dd className="order-3 text-xs text-white/60">{k.note}</dd>
             </div>
           ))}
@@ -66,22 +67,19 @@ export function PartnersBlock() {
   const [paused, setPaused] = useState(false);
   const n = partners.length;
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused) return;
     const t = setTimeout(() => setI((v) => (v + 1) % n), 5000);
     return () => clearTimeout(t);
   }, [i, paused, n]);
-  const go = (d: number) => setI((v) => (v + d + n) % n);
   return (
-    <section className="bg-[#0d1226] py-20 text-white" aria-roledescription="carousel" aria-labelledby="partners-h" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section className="bg-[#0a1630] py-20 text-white" aria-roledescription="carousel" aria-labelledby="partners-h" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7ef0e2]">Partners & ecosystem</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ff9a52]">Partners & ecosystem</p>
             <h2 id="partners-h" className="display mt-2 max-w-3xl text-4xl md:text-6xl">Backed by government, industry and <span className="grad-text-light">academia</span></h2>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => go(-1)} aria-label="Previous partner" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#0d1226]"><ChevronLeft size={22} aria-hidden /></button>
-            <button onClick={() => go(1)} aria-label="Next partner" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#0d1226]"><ChevronRight size={22} aria-hidden /></button>
           </div>
         </div>
         <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch">
@@ -94,7 +92,7 @@ export function PartnersBlock() {
                   <button role="tab" aria-selected={on} onClick={() => setI(k)}
                     className={cx("group relative w-full border-b border-white/10 py-4 pl-6 text-left transition-colors", on ? "text-white" : "text-white/45 hover:text-white/80")}>
                     <span className="absolute left-0 top-0 h-full w-0.5 bg-white/10" aria-hidden>
-                      {on && <span key={`${i}-${paused}`} className={cx("absolute left-0 top-0 w-full bg-gradient-to-b from-violet to-[#7ef0e2]", paused ? "h-full" : "partner-progress-v")} />}
+                      {on && <span key={`${i}-${paused}`} className={cx("absolute left-0 top-0 w-full bg-gradient-to-b from-violet to-[#ff9a52]", paused ? "h-full" : "partner-progress-v")} />}
                     </span>
                     <span className="flex items-baseline gap-4">
                       <span className="w-6 text-xs tabular-nums text-white/40">{String(k + 1).padStart(2, "0")}</span>
@@ -116,13 +114,13 @@ export function PartnersBlock() {
                 <div key={p.title} aria-hidden={!on} className="absolute inset-0 transition-[clip-path] duration-[900ms] ease-[cubic-bezier(.77,0,.18,1)]"
                   style={{ clipPath: on ? "inset(0 0 0 0 round 2rem)" : "inset(0 0 0 100% round 2rem)", zIndex: on ? 2 : 1 }}>
                   <Image src={p.img} alt="" fill sizes="(min-width:1024px) 55vw, 100vw" className={cx("object-cover transition-transform duration-[6s] ease-out", on ? "scale-110" : "scale-100")} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0d1226]/90 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a1630]/90 via-transparent to-transparent" />
                   <div className={cx("absolute inset-x-6 bottom-6 flex flex-wrap items-end justify-between gap-4 transition-all delay-300 duration-700", on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-widest text-[#ffd166]">{p.tag}</p>
+                      <p className="text-xs font-semibold uppercase tracking-widest text-[#f1931d]">{p.tag}</p>
                       {p.logo && <span className="mt-3 inline-flex h-14 items-center rounded-2xl bg-white px-4 shadow-lg"><Image src={p.logo} alt={p.title} width={140} height={40} style={{ height: 34, width: "auto" }} className="object-contain" /></span>}
                     </div>
-                    {p.url && <a href={p.url} target="_blank" rel="noreferrer" tabIndex={on ? 0 : -1} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-5 text-sm font-semibold text-[#0d1226] transition hover:bg-[#7ef0e2]">Visit website<ArrowUpRight size={16} aria-hidden /><span className="sr-only"> for {p.title} (opens in new tab)</span></a>}
+                    {p.url && <a href={p.url} target="_blank" rel="noreferrer" tabIndex={on ? 0 : -1} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-5 text-sm font-semibold text-[#0a1630] transition hover:bg-[#ff9a52]">Visit website<ArrowUpRight size={16} aria-hidden /><span className="sr-only"> for {p.title} (opens in new tab)</span></a>}
                   </div>
                 </div>
               );
@@ -184,12 +182,12 @@ export function TestimonialsBlock() {
 }
 
 const EVENT_COVER: Record<string, string> = {
-  Workshop: "from-[#6d5bd0] to-[#2bb3a3]",
-  Conference: "from-[#e0627a] to-[#f2a65a]",
-  Programme: "from-[#2f6fd6] to-[#7c5cff]",
-  "Demo Day": "from-[#0b2545] to-[#2bb3a3]",
-  Meetup: "from-[#f2a65a] to-[#e0627a]",
-  Clinic: "from-[#2bb3a3] to-[#2f6fd6]",
+  Workshop: "from-[#1b60b1] to-[#f1931d]",
+  Conference: "from-[#ff6a13] to-[#f1931d]",
+  Programme: "from-[#1b60b1] to-[#1b60b1]",
+  "Demo Day": "from-[#0b2545] to-[#f1931d]",
+  Meetup: "from-[#f1931d] to-[#ff6a13]",
+  Clinic: "from-[#f1931d] to-[#1b60b1]",
 };
 
 export function EventCard({ e }: { e: SiteEvent }) {
@@ -276,7 +274,7 @@ export function FaqBlock({ preview }: { preview?: boolean }) {
 }
 
 /** Cover photo per Join Us role (home page; the Join page uses its own photos). */
-const JOIN_ART = ["/img/ai/svc-pharma.webp", "/img/ai/join-investor.webp"];
+const JOIN_ART = ["/img/stock/svc-pharma.webp", "/img/stock/join-investor.webp"];
 
 /** Join Us: ecosystem supporters (kept separate from the startup portal). */
 export function JoinBlock() {
@@ -288,7 +286,7 @@ export function JoinBlock() {
           {JOIN_ROLES.map((r, i) => (
             <Link key={r.role} href={`/join?role=${encodeURIComponent(r.role)}`} className="rv-up group relative isolate flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[2rem] p-8 text-white shadow-lg transition duration-500 hover:-translate-y-1.5 hover:shadow-2xl">
               <Image src={asset(JOIN_ART[i] ?? JOIN_ART[0])} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="-z-10 object-cover transition duration-700 group-hover:scale-110" />
-              <span className={`absolute inset-0 -z-10 bg-gradient-to-t ${i % 2 ? "from-[#3b1d6e]/95 via-[#3b1d6e]/40" : "from-[#0b3b4f]/95 via-[#0b3b4f]/40"} to-transparent`} />
+              <span className={`absolute inset-0 -z-10 bg-gradient-to-t ${i % 2 ? "from-[#0a1630]/95 via-[#0a1630]/40" : "from-[#12305e]/95 via-[#12305e]/40"} to-transparent`} />
               <span className="mb-auto w-fit rounded-full bg-white/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-dark">{i ? "For investors" : "For experts"}</span>
               <span className="display text-3xl md:text-4xl">{r.role}</span>
               <span className="mt-2 max-w-md text-white/85">{r.desc}</span>

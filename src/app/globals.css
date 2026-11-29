@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-brand: #0b3c6f;
-  --color-brand-dark: #071f3a;
+  --color-brand: #1b60b1;
+  --color-brand-dark: #0a1630;
   --color-brand-50: #eef4fb;
   /* Calibrated palette: one ink, one brand blue, one muted tint, amber used sparingly.
      Amber is only for marks, dots, CTAs and text/icons on ink (never text on white: 2:1 contrast). */
-  --color-ink: #071f3a;
+  --color-ink: #0a1630;
   --color-mist: #d3dde8;
-  --color-accent: #f5a623;
+  --color-accent: #ff6a13;
   --color-surface: #f5f7fa;
   /* Pastel surfaces + vivid pops (vivid only for shapes/borders, ink text stays dark for contrast) */
-  --color-lilac: #ece6ff;
-  --color-mint: #d9f7ea;
-  --color-peach: #ffe4d1;
-  --color-sky: #d8ecff;
-  --color-rose: #ffe0ec;
-  --color-butter: #fff3c4;
-  --color-violet: #7c5cff;
-  --color-coral: #ff7a59;
-  --color-teal: #12b5a5;
+  --color-lilac: #eef2fb;
+  --color-mint: #e9f5f1;
+  --color-peach: #fff0e6;
+  --color-sky: #e6f0fb;
+  --color-rose: #fdece6;
+  --color-butter: #fff5e3;
+  --color-violet: #1b60b1;
+  --color-coral: #ff6a13;
+  --color-teal: #f1931d;
   --font-sans: var(--font-figtree);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-anton);
@@ -49,7 +49,7 @@ body {
 }
 /* amber bar behind the lower part of a word */
 .mark {
-  background-image: linear-gradient(transparent 60%, #c9bcff 60%, #c9bcff 92%, transparent 92%);
+  background-image: linear-gradient(transparent 60%, #ffd2b3 60%, #ffd2b3 92%, transparent 92%);
   padding: 0 0.08em;
 }
 .outline-num {
@@ -81,14 +81,6 @@ label:has(input[type="file"]) {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
 
 @media print {
   .no-print {
@@ -102,23 +94,19 @@ label:has(input[type="file"]) {
 /* Home startup strip: continuous scroll of a doubled list. */
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee-track { animation: marquee linear infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
-  .marquee-track > [aria-hidden="true"] { display: none; }
-}
 
 /* ---------- Motion kit: every section gets its own effect. Transform/opacity only; off for reduced motion. ---------- */
 @keyframes aurora { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(8%,-6%) scale(1.15); } 66% { transform: translate(-6%,6%) scale(.9); } }
 .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .aurora i { position: absolute; width: 45vmax; height: 45vmax; border-radius: 50%; filter: blur(70px); opacity: .55; animation: aurora 18s ease-in-out infinite; }
-.aurora i:nth-child(1) { background: #7c5cff; top: -20%; left: -10%; }
-.aurora i:nth-child(2) { background: #12b5a5; bottom: -25%; right: -10%; animation-delay: -6s; }
-.aurora i:nth-child(3) { background: #ff7a59; top: 30%; left: 40%; width: 30vmax; height: 30vmax; opacity: .35; animation-delay: -12s; }
+.aurora i:nth-child(1) { background: #1b60b1; top: -20%; left: -10%; }
+.aurora i:nth-child(2) { background: #f1931d; bottom: -25%; right: -10%; animation-delay: -6s; }
+.aurora i:nth-child(3) { background: #ff6a13; top: 30%; left: 40%; width: 30vmax; height: 30vmax; opacity: .35; animation-delay: -12s; }
 
 @keyframes spin-border { to { --angle: 360deg; } }
 @property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 /* Glowing rotating border + cursor spotlight (Programs) */
-.glow-card { position: relative; border-radius: 1.5rem; padding: 2px; background: conic-gradient(from var(--angle), #7c5cff, #12b5a5, #ffd166, #ff7a59, #7c5cff); animation: spin-border 6s linear infinite; transition: transform .3s ease; }
+.glow-card { position: relative; border-radius: 1.5rem; padding: 2px; background: conic-gradient(from var(--angle), #1b60b1, #f1931d, #f1931d, #ff6a13, #1b60b1); animation: spin-border 6s linear infinite; transition: transform .3s ease; }
 .glow-card > .inner { position: relative; height: 100%; border-radius: calc(1.5rem - 2px); background: #0d1630; overflow: hidden; }
 .glow-card > .inner::before { content: ""; position: absolute; inset: 0; background: radial-gradient(400px circle at var(--mx,50%) var(--my,0%), rgb(124 92 255 / .35), transparent 60%); pointer-events: none; }
 
@@ -149,14 +137,29 @@ label:has(input[type="file"]) {
 
 
 /* Gradient text */
-.grad-text { background: linear-gradient(90deg, #7c5cff, #12b5a5, #ff7a59); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.grad-text-light { background: linear-gradient(90deg, #c4b5ff, #7ef0e2, #ffd166); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad-text { background: linear-gradient(90deg, #1b60b1, #f1931d, #ff6a13); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad-text-light { background: linear-gradient(90deg, #9cc3f2, #ff9a52, #f1931d); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Floating icon wobble on hover */
 .wobble:hover .wob { transform: rotate(-10deg) scale(1.15); }
 .wob { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
 
-@media (prefers-reduced-motion: reduce) {
-  .aurora i, .glow-card, .kenburns { animation: none !important; }
-  .rv-up, .rv-left, .rv-right, .rv-zoom, .rv-blur, .rv-clip, .rv-flip, .rv-line { animation: none !important; }
-}
+
+/* Announcement pop-up entrance */
+.pop-in { animation: pop-in .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+
+/* Impact network (home): slow spin, flowing lines, pulsing nodes */
+.net-spin { animation: net-spin 90s linear infinite; }
+@keyframes net-spin { to { transform: rotate(360deg); } }
+.net-orbit { transform-origin: 200px 200px; animation: net-orbit 14s linear infinite; }
+@keyframes net-orbit { to { transform: rotate(360deg); } }
+.net-line { stroke-dasharray: 6 10; animation: net-flow 3s linear infinite; opacity: .85; }
+@keyframes net-flow { to { stroke-dashoffset: -32; } }
+.net-node { transform-box: fill-box; transform-origin: center; animation: net-pulse 2.4s ease-in-out infinite; }
+@keyframes net-pulse { 50% { transform: scale(1.35); stroke: #ff6a13; } }
+.net-core { transform-box: fill-box; transform-origin: center; animation: net-core 2s ease-in-out infinite; }
+@keyframes net-core { 50% { transform: scale(1.6); opacity: .6; } }
+
+/* Anchored sections clear the two-row sticky header (and page tabs) on tablets and up */
+@media (min-width: 768px) { .scroll-mt-28, .scroll-mt-32 { scroll-margin-top: 13rem; } }

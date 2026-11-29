@@ -27,7 +27,7 @@ const support = [
   { title: "GLP animal facility", tag: "OECD GLP", desc: "OECD GLP-certified CEFTE for toxicology and pharmacology.", img: "/img/sriher/lab-10.webp" },
   { title: "Clinical trials facility", tag: "CDSCO", desc: "CDSCO-approved, DCGI-audited; ICH-GCP studies and device testing.", img: "/img/sriher/hospital-02.webp" },
   { title: "NABL central laboratory", tag: "NABL", desc: "Biochemistry, pathology, microbiology, histopathology and genetics.", img: "/img/sriher/lab-02.webp" },
-  { title: "Ethics & biosafety", tag: "Committees", desc: "IEC, IBSC, IAEC and stem-cell committees on campus.", img: "/img/ai/sector-healthcare.webp" },
+  { title: "Ethics & biosafety", tag: "Committees", desc: "IEC, IBSC, IAEC and stem-cell committees on campus.", img: "/img/stock/sector-healthcare.webp" },
   { title: "Tertiary care hospital", tag: "Pilots", desc: "ICUs, operating theatres and a large outpatient base for pilots.", img: "/img/sriher/hospital-04.webp" },
 ];
 
@@ -35,14 +35,14 @@ const support = [
 export default function Facilities() {
   return (
     <>
-      <PageHero eyebrow="Facilities" title="Labs, hospital access and co-working on one campus" sub="Everything an incubated startup can use at SRIHER: spaces, labs, instruments and partnered services. Incubated startups book from their portal." img="/img/ai/incubation.webp">
+      <PageHero eyebrow="Facilities" title="Labs, hospital access and co-working on one campus" sub="Everything an incubated startup can use at SRIHER: spaces, labs, instruments and partnered services. Incubated startups book from their portal." img="/img/stock/incubation.webp">
         <LinkButton href={links.regulatoryForm} external variant="accent">Regulatory Connect form</LinkButton>
       </PageHero>
       <SectionTabs tabs={TABS} />
 
       <div id="spaces" className="scroll-mt-32"><FacilitiesBlock all /></div>
 
-      <section id="coworking" className="scroll-mt-32 bg-[#eafbf3]">
+      <section id="coworking" className="scroll-mt-32 bg-[#f4f7fc]">
         <Container className="grid items-center gap-10 md:grid-cols-2">
           <div className="rv-left relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl">
             <Image src={asset("/img/sriher/lab-06.webp")} alt="Co-working cubicles at SRIIF" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Building2, CheckCircle2, FlaskConical, Handshake, Lightbulb, Rocket, UserRoundCheck, XCircle } from "lucide-react";
+import { ArrowRight, BadgeCheck, ExternalLink, Pause, Play, Building2, CheckCircle2, FlaskConical, Handshake, Lightbulb, Rocket, UserRoundCheck, XCircle , Users, IndianRupee, TrendingUp, GraduationCap, ShieldCheck, Send, Search, Presentation, UserPlus, Hammer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -29,12 +29,11 @@ export function Hero() {
   const n = slides.length;
   const cur = n ? i % n : 0;
   useEffect(() => {
-    if (paused || n < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused || n < 2) return;
     const t = setTimeout(() => setI((v) => v + 1), 6000);
     return () => clearTimeout(t);
   }, [i, paused, n]);
   if (!n) return null;
-  const go = (d: number) => setI((v) => (v + d + n) % n);
   return (
     <section aria-roledescription="carousel" aria-label="Highlights" className="relative isolate overflow-hidden bg-brand-dark text-white"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
@@ -54,7 +53,7 @@ export function Hero() {
               {k === 0 ? <h1 className="display mt-5 max-w-3xl text-5xl sm:text-6xl lg:text-7xl">{s.title}</h1> : <h2 className="display mt-5 max-w-3xl text-5xl sm:text-6xl lg:text-7xl">{s.title}</h2>}
               <p className="mt-5 max-w-xl text-lg text-white/85">{s.sub}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                {s.ctaHref && <LinkButton href={s.ctaHref} variant="accent" className="min-h-12 bg-gradient-to-r from-violet to-teal px-6 text-base text-white hover:opacity-90">{s.ctaLabel}</LinkButton>}
+                <LinkButton href="/incubation#apply" variant="accent" className="min-h-12 bg-gradient-to-r from-violet to-teal px-6 text-base text-white hover:opacity-90">Apply for incubation</LinkButton>
                 <LinkButton href="/login" variant="outline" className="min-h-12 border-white/40 bg-transparent px-6 text-base text-white hover:bg-white/10">Portal login</LinkButton>
               </div>
             </div>
@@ -63,11 +62,9 @@ export function Hero() {
       </div>
       {n > 1 && (
         <div className="absolute inset-x-0 bottom-5 mx-auto flex max-w-7xl items-center gap-3 px-4">
-          <button onClick={() => go(-1)} aria-label="Previous slide" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronLeft size={20} aria-hidden /></button>
           <div className="flex gap-2">
             {slides.map((s, k) => <button key={s.id} onClick={() => setI(k)} aria-label={`Go to slide ${k + 1}`} aria-current={k === cur} className="flex h-11 min-w-8 items-center justify-center"><span className={cx("block h-1.5 rounded-full transition-all", k === cur ? "w-10 bg-accent" : "w-5 bg-white/40")} /></button>)}
           </div>
-          <button onClick={() => go(1)} aria-label="Next slide" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronRight size={20} aria-hidden /></button>
           <button onClick={() => setPaused((v) => !v)} aria-label={paused ? "Play slides" : "Pause slides"} className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}</button>
         </div>
       )}
@@ -90,7 +87,7 @@ function PhotoDeck() {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const n = DECK.length;
   useEffect(() => {
-    if (hover || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (hover) return;
     const t = setTimeout(() => setTop((v) => (v + 1) % n), 3500);
     return () => clearTimeout(t);
   }, [top, hover, n]);
@@ -148,18 +145,20 @@ export function AboutBlock() {
   );
 }
 
-const WHY_ICONS = ["mentors", "money", "market", "space", "talent", "compliance"];
+const WHY_ICONS = [Users, IndianRupee, TrendingUp, Building2, GraduationCap, ShieldCheck];
+const STEP_ICONS = [Send, Search, Presentation, UserPlus, Hammer];
 
 const PASTELS = ["bg-lilac", "bg-brand-dark", "bg-peach", "bg-mint", "bg-sky", "bg-rose"];
 
 function WhyTile({ w, i, className }: { w: (typeof why)[number]; i: number; className?: string }) {
   const dark = i === 1;
+  const I = WHY_ICONS[i];
   return (
-    <div className={cx("rv-up wobble group flex min-h-[19rem] flex-col items-start rounded-3xl p-7 transition duration-300 hover:-translate-y-1 hover:shadow-xl", PASTELS[i], dark ? "text-white" : "text-brand-dark", className)}>
-      <span className={cx("flex h-28 w-28 items-center justify-center rounded-3xl", dark ? "bg-white" : "bg-white/70")}><Image src={asset(`/img/ai/ic-${WHY_ICONS[i]}.webp`)} alt="" width={128} height={128} className="wob h-24 w-24" /></span>
-      <div className="mt-auto pt-6">
-        <h3 className="display text-3xl">{w.title}</h3>
-        <p className={cx("mt-2 text-sm", dark ? "text-white/75" : "text-brand-dark/75")}>{w.desc}</p>
+    <div className={cx("rv-up group flex items-start gap-5 rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl", PASTELS[i], dark ? "text-white" : "text-brand-dark", className)}>
+      <span className={cx("grid size-14 shrink-0 place-items-center rounded-xl shadow-md transition group-hover:scale-105", dark ? "bg-accent text-white" : "bg-gradient-to-br from-brand to-brand-dark text-white")}><I size={26} strokeWidth={1.8} aria-hidden /></span>
+      <div>
+        <h3 className="display text-2xl">{w.title}</h3>
+        <p className={cx("mt-1.5 text-sm", dark ? "text-white/75" : "text-brand-dark/75")}>{w.desc}</p>
       </div>
     </div>
   );
@@ -186,27 +185,27 @@ export function ProgramsBlock() {
     const el = e.currentTarget, r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     el.style.setProperty("--mx", `${x * 100}%`); el.style.setProperty("--my", `${y * 100}%`);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.style.transform = `perspective(1000px) rotateY(${(x - 0.5) * 8}deg) rotateX(${(0.5 - y) * 8}deg)`;
+    el.style.transform = `perspective(1000px) rotateY(${(x - 0.5) * 8}deg) rotateX(${(0.5 - y) * 8}deg)`;
   };
   const leave = (e: React.MouseEvent<HTMLDivElement>) => { e.currentTarget.style.transform = ""; };
   return (
     <section className="relative isolate overflow-hidden bg-[#0a1024] text-white">
-      <BgMedia video={db.cms.media?.programs} img={asset("/img/ai/programs-bg.webp")} className="opacity-50" />
+      <BgMedia video={db.cms.media?.programs} img={asset("/img/stock/programs-bg.webp")} className="opacity-50" />
       <div className="aurora" aria-hidden><i /><i /><i /></div>
       <div className="relative mx-auto max-w-7xl px-4 py-24">
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#7ef0e2]"><span className="h-0.5 w-6 bg-[#7ef0e2]" aria-hidden />Programs</p>
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#ff9a52]"><span className="h-0.5 w-6 bg-[#ff9a52]" aria-hidden />Programs</p>
         <h2 className="display rv-blur mt-3 max-w-3xl text-5xl md:text-7xl">Two tracks. <span className="grad-text-light">One launchpad.</span></h2>
         <p className="mt-4 max-w-xl text-white/70">Start with an idea in Pre-Incubation, or scale a working product in Incubation.</p>
         <div className="mt-14 grid gap-8 md:grid-cols-2">
           {programs.map((p, i) => (
             <div key={p.slug} onMouseMove={move} onMouseLeave={leave} className={cx("glow-card", i === 0 ? "rv-left" : "rv-right")} style={{ animationDelay: `${i * -3}s` }}>
               <div className="inner flex flex-col">
-                <div className="relative h-60"><Image src={asset(`/img/ai/${p.slug}.webp`)} alt="" fill className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" /><div className="absolute inset-0 bg-gradient-to-t from-[#0d1630] via-transparent to-transparent" /></div>
+                <div className="relative h-60"><Image src={asset(`/img/stock/${p.slug}.webp`)} alt="" fill className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" /><div className="absolute inset-0 bg-gradient-to-t from-[#0d1630] via-transparent to-transparent" /></div>
                 <div className="relative flex flex-1 flex-col p-7">
-                  <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#ffd166]">{p.duration} · {p.stage}</span>
+                  <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#f1931d]">{p.duration} · {p.stage}</span>
                   <h3 className="display mt-3 text-4xl">{p.title}</h3>
                   <p className="mt-2 text-white/75">{p.desc}</p>
-                  <ul className="mt-5 flex-1 space-y-2">{p.bullets.map((b) => <li key={b} className="flex gap-2 text-sm text-white/85"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#7ef0e2]" aria-hidden />{b}</li>)}</ul>
+                  <ul className="mt-5 flex-1 space-y-2">{p.bullets.map((b) => <li key={b} className="flex gap-2 text-sm text-white/85"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#ff9a52]" aria-hidden />{b}</li>)}</ul>
                   <div className="mt-7 flex gap-3">
                     <LinkButton href="/incubation#apply" className="bg-gradient-to-r from-violet to-teal text-white hover:opacity-90">Apply now</LinkButton>
                     <LinkButton href={`/incubation#${p.slug}`} variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10">Details</LinkButton>
@@ -227,17 +226,17 @@ export function JourneyBlock() {
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 lg:grid-cols-[1fr_1.6fr]">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet">The journey</p>
-          <h2 className="display mt-3 text-6xl md:text-7xl">How it<br />works</h2>
+          <h2 className="display mt-3 text-4xl md:text-5xl">How it works</h2>
           <span className="rv-line mt-6 block h-1.5 w-40 rounded-full bg-gradient-to-r from-violet via-teal to-coral" aria-hidden />
           <p className="mt-4 max-w-sm text-brand-dark/75">Joining SRIIF is by selection. Our team reviews every request and onboards selected teams on the portal.</p>
         </div>
-        <ol className="grid gap-8">
+        <ol className="grid gap-4">
           {journey.map((j, i) => (
-            <li key={j.title} className="rv-left flex items-center gap-6 rounded-3xl bg-white/70 p-6 shadow-sm backdrop-blur">
-              <span className="relative shrink-0"><Image src={asset(`/img/ai/step-${i + 1}.webp`)} alt="" width={96} height={96} className="h-20 w-20 drop-shadow-md sm:h-24 sm:w-24" /><span className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full bg-violet text-xs font-bold text-white">{i + 1}</span></span>
+            <li key={j.title} className="rv-left flex items-center gap-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70">
+              <span className="relative shrink-0">{(() => { const I = STEP_ICONS[i % STEP_ICONS.length]; return <span className="grid size-14 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-md"><I size={26} strokeWidth={1.8} aria-hidden /></span>; })()}<span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-white ring-2 ring-white">{i + 1}</span></span>
               <div>
-                <h3 className="display text-2xl">{j.title}</h3>
-                <p className="mt-1 text-brand-dark/70">{j.desc}</p>
+                <h3 className="display text-xl">{j.title}</h3>
+                <p className="mt-1 text-sm text-brand-dark/70">{j.desc}</p>
               </div>
             </li>
           ))}
@@ -271,10 +270,10 @@ export function FacilitiesBlock({ all }: { all?: boolean }) {
 
 
 const TEAM_TONES = [
-  { card: "from-[#efe9ff] to-[#e3f4ff]", ring: "from-violet via-teal to-[#ffd166]", chip: "bg-violet text-white" },
-  { card: "from-[#e4fbf1] to-[#eef6ff]", ring: "from-teal via-[#7ef0e2] to-violet", chip: "bg-teal text-white" },
-  { card: "from-[#fff0e6] to-[#ffe8f1]", ring: "from-coral via-[#ffd166] to-[#ff8fb6]", chip: "bg-coral text-white" },
-  { card: "from-[#e8f1ff] to-[#f4ecff]", ring: "from-[#4f8cff] via-violet to-[#ff8fb6]", chip: "bg-[#4f8cff] text-white" },
+  { card: "from-[#efe9ff] to-[#e3f4ff]", ring: "from-violet via-teal to-[#f1931d]", chip: "bg-violet text-white" },
+  { card: "from-[#e4fbf1] to-[#eef6ff]", ring: "from-teal via-[#ff9a52] to-violet", chip: "bg-teal text-white" },
+  { card: "from-[#fff0e6] to-[#ffe8f1]", ring: "from-coral via-[#f1931d] to-[#ff9a52]", chip: "bg-coral text-white" },
+  { card: "from-[#e8f1ff] to-[#f4ecff]", ring: "from-[#3d7fd6] via-violet to-[#ff9a52]", chip: "bg-[#3d7fd6] text-white" },
 ];
 const initialsOf = (name: string) => name.replace(/^(Dr\.|Mr\.|Ms\.)\s*/, "").split(" ").filter((x) => x.length > 1).map((x) => x[0]).slice(0, 2).join("");
 
@@ -294,7 +293,7 @@ export function TeamBlock() {
                 <div className="absolute inset-[5px] overflow-hidden rounded-full bg-white">
                   {t.img
                     ? <Image src={t.img} alt={t.name} fill sizes="144px" className="object-cover transition duration-700 group-hover:scale-110" />
-                    : <span className="display flex h-full w-full items-center justify-center bg-gradient-to-br from-white to-[#f3efff] text-5xl text-brand-dark/80" aria-hidden>{initialsOf(t.name)}</span>}
+                    : <span className="display flex h-full w-full items-center justify-center bg-gradient-to-br from-white to-[#eef2fb] text-5xl text-brand-dark/80" aria-hidden>{initialsOf(t.name)}</span>}
                 </div>
               </div>
               <h3 className="mt-5 text-lg font-bold text-brand-dark">{t.name}</h3>
@@ -335,7 +334,7 @@ export function MentorsBlock() {
   );
 }
 
-const MONO = ["from-violet to-teal", "from-coral to-[#ffd166]", "from-[#4f8cff] to-violet", "from-teal to-[#7ef0e2]"];
+const MONO = ["from-violet to-teal", "from-coral to-[#f1931d]", "from-[#3d7fd6] to-violet", "from-teal to-[#ff9a52]"];
 /** Startup logo on a white tile; gradient monogram when no logo is uploaded. */
 function Logo({ s }: { s: Showcase }) {
   return s.logo
@@ -407,16 +406,18 @@ type Cta = { title?: string; sub?: string; label?: string; href?: string; label2
 export function CtaBlock({ title = "Ready to turn your idea into a company?", sub = "Send us your idea. Our team replies and, if selected, onboards your whole team on the SRIIF portal.", label = "Apply for incubation", href = "/incubation#apply", label2 = "Talk to us", href2 = "/contact" }: Cta = {}) {
   const { db } = useStore();
   return (
-    <section className="relative isolate overflow-hidden bg-rose text-brand-dark">
-      <BgMedia video={db.cms.media?.cta} img={asset("/img/ai/cta-bg.webp")} />
-      <span className="display pointer-events-none absolute -left-4 top-2 select-none text-[9rem] text-brand-dark/10 md:text-[14rem]" aria-hidden>SRIIF</span>
-      <span className="display pointer-events-none absolute -bottom-10 -right-4 select-none text-[9rem] text-brand-dark/10 md:text-[14rem]" aria-hidden>SRIIF</span>
+    <section className="relative isolate overflow-hidden bg-brand-dark text-white">
+      <BgMedia video={db.cms.media?.cta} img={asset("/img/stock/cta.webp")} className="opacity-35" />
+      <span className="absolute inset-0 -z-10 bg-gradient-to-br from-brand-dark via-brand-dark/85 to-[#12305e]/70" aria-hidden />
+      <span className="absolute -right-24 -top-24 -z-10 size-96 rounded-full bg-accent/25 blur-3xl" aria-hidden />
+      <span className="absolute -bottom-24 -left-24 -z-10 size-96 rounded-full bg-brand/40 blur-3xl" aria-hidden />
       <div className="relative mx-auto max-w-4xl px-4 py-24 text-center">
-        <h2 className="display rv-zoom text-balance text-5xl md:text-7xl">{title}</h2>
-        <p className="mx-auto mt-5 max-w-xl text-brand-dark/80">{sub}</p>
+        <span className="mx-auto mb-5 block h-1 w-16 rounded-full bg-accent" aria-hidden />
+        <h2 className="display rv-zoom text-balance text-4xl md:text-6xl">{title}</h2>
+        <p className="mx-auto mt-5 max-w-xl text-white/80">{sub}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <LinkButton href={href} className="min-h-12 bg-brand-dark px-6 text-base uppercase tracking-wide hover:bg-brand">{label}</LinkButton>
-          <LinkButton href={href2} variant="outline" className="min-h-12 border-brand-dark/40 px-6 text-base text-brand-dark hover:bg-brand-dark/5">{label2}</LinkButton>
+          <LinkButton href={href} variant="accent" className="min-h-12 px-6 text-base">{label}</LinkButton>
+          <LinkButton href={href2} variant="outline" className="min-h-12 border-white/40 bg-transparent px-6 text-base text-white hover:bg-white/10">{label2}</LinkButton>
         </div>
       </div>
     </section>
@@ -435,9 +436,9 @@ export function GatewayBlock() {
   return (
     <Container className="py-12">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {PATHS.map(({ img, who, desc, href, cta }, k) => (
+        {PATHS.map(({ icon: Icon, who, desc, href, cta }, k) => (
           <Link key={who} href={href} className={cx("rv-up wobble group flex flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl", ["bg-lilac", "bg-mint", "bg-peach", "bg-sky"][k])}>
-            <Image src={asset(`/img/ai/ic-${img}.webp`)} alt="" width={112} height={112} className="wob -mt-2 h-24 w-24 drop-shadow-lg" />
+            <span className="wob grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-lg"><Icon size={30} aria-hidden /></span>
             <p className="mt-4 text-lg font-bold text-brand-dark">{who}</p>
             <p className="mt-1 flex-1 text-sm text-slate-600">{desc}</p>
             <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-brand">{cta}<ArrowRight size={16} className="transition group-hover:translate-x-1" aria-hidden /></span>
@@ -546,24 +547,22 @@ export function CampusStrip() {
   const [x0, setX0] = useState<number | null>(null);
   const go = (d: number) => setI((v) => (v + d + n) % n);
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused) return;
     const t = setTimeout(() => setI((v) => (v + 1) % n), 4500);
     return () => clearTimeout(t);
   }, [i, paused, n]);
   return (
-    <section className="relative isolate overflow-hidden bg-[#0f0b24] py-20 text-white" aria-roledescription="carousel" aria-labelledby="campus-h"
+    <section className="relative isolate overflow-hidden bg-[#0a1630] py-20 text-white" aria-roledescription="carousel" aria-labelledby="campus-h"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       {/* blurred copy of the active photo tints the whole section */}
       <Image key={i} src={asset(`/img/campus/${CAMPUS[i].src}.webp`)} alt="" fill sizes="100vw" className="-z-10 scale-110 object-cover opacity-30 blur-3xl transition-opacity duration-700" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0f0b24]/60 via-transparent to-[#0f0b24]" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0a1630]/60 via-transparent to-[#0a1630]" aria-hidden />
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffd166]">Inside SRIIF</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f1931d]">Inside SRIIF</p>
           <h2 id="campus-h" className="display mt-2 text-4xl md:text-6xl">Take a <span className="grad-text-light">walk around</span></h2>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => go(-1)} aria-label="Previous photo" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-white/5 backdrop-blur transition hover:bg-white hover:text-[#0f0b24]"><ChevronLeft size={22} aria-hidden /></button>
-          <button onClick={() => go(1)} aria-label="Next photo" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-white/5 backdrop-blur transition hover:bg-white hover:text-[#0f0b24]"><ChevronRight size={22} aria-hidden /></button>
         </div>
       </div>
       <div className="relative mt-12 h-[19rem] select-none [perspective:1400px] sm:h-[26rem]" tabIndex={0} aria-label="Campus photos"
@@ -578,7 +577,7 @@ export function CampusStrip() {
               style={{ transform: `translateX(calc(-50% + ${d * 62}%)) translateZ(${-a * 220}px) rotateY(${d * -28}deg)`, zIndex: 10 - a, opacity: a > 2 ? 0 : 1 - a * 0.25, filter: a ? "brightness(.55) saturate(.8)" : "none", pointerEvents: a > 2 ? "none" : "auto" }}>
               <Image src={asset(`/img/campus/${c.src}.webp`)} alt="" fill sizes="(min-width:640px) 640px, 78vw" className={cx("object-cover transition-transform duration-[6s] ease-out", d === 0 && "scale-110")} />
               <span className={cx("absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/75 to-transparent p-6 text-left transition-opacity duration-500", d === 0 ? "opacity-100" : "opacity-0")}>
-                <span><span className="block text-xs font-semibold uppercase tracking-widest text-[#7ef0e2]">{String(k + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span><span className="display mt-1 block text-2xl sm:text-3xl">{c.label}</span></span>
+                <span><span className="block text-xs font-semibold uppercase tracking-widest text-[#ff9a52]">{String(k + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span><span className="display mt-1 block text-2xl sm:text-3xl">{c.label}</span></span>
               </span>
             </button>
           );
@@ -588,7 +587,7 @@ export function CampusStrip() {
         {CAMPUS.map((c, k) => (
           <button key={c.src} onClick={() => setI(k)} aria-label={`Show ${c.label}`} aria-current={k === i} className="flex h-10 flex-1 items-center">
             <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/20">
-              {k === i && <span key={`${i}-${paused}`} className={cx("absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-violet to-[#7ef0e2]", paused ? "w-full" : "campus-progress")} />}
+              {k === i && <span key={`${i}-${paused}`} className={cx("absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-violet to-[#ff9a52]", paused ? "w-full" : "campus-progress")} />}
               {k < i && <span className="absolute inset-0 bg-white/50" />}
             </span>
           </button>
@@ -613,7 +612,7 @@ export function EquipmentBlock() {
     else t.scrollBy({ left: d * w, behavior: "smooth" });
   };
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused) return;
     const id = setInterval(() => step(1), 2600);
     return () => clearInterval(id);
   }, [paused]);
@@ -623,8 +622,6 @@ export function EquipmentBlock() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4">
         <SectionHead label="Equipment" title="Instruments you can" mark="use" sub={`Shared instruments for incubated startups. Book through the startup portal.`} />
         <div className="mb-12 flex items-center gap-3">
-          <button onClick={() => step(-1)} aria-label="Previous instrument" className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-dark shadow-sm ring-1 ring-slate-200 transition hover:bg-violet hover:text-white"><ChevronLeft size={22} aria-hidden /></button>
-          <button onClick={() => step(1)} aria-label="Next instrument" className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-dark shadow-sm ring-1 ring-slate-200 transition hover:bg-violet hover:text-white"><ChevronRight size={22} aria-hidden /></button>
         </div>
       </div>
       <ul ref={track} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
@@ -655,7 +652,7 @@ export function ServicesBlock() {
         {partneredServices.map((x, i) => (
           <article key={x.title} className="rv-up group relative h-80 overflow-hidden rounded-[2rem] shadow-sm" style={{ animationDelay: `${i * 60}ms` }}>
             <Image src={x.img} alt="" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-110" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0d1226] via-[#0d1226]/30 to-transparent transition duration-500 group-hover:via-[#0d1226]/70" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0a1630] via-[#0a1630]/30 to-transparent transition duration-500 group-hover:via-[#0a1630]/70" />
             <span className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-sm font-bold text-violet" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
             <div className="absolute inset-x-0 bottom-0 p-6 text-white">
               <h3 className="display text-2xl">{x.title}</h3>

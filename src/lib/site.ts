@@ -105,7 +105,7 @@ export const programs: Program[] = [
     title: "Pre-Incubation",
     duration: "3 months",
     desc: "Validate the idea, build a first prototype and shape the business model before you commit to full incubation.",
-    img: `${BASE}/img/ai/pre-incubation.webp`,
+    img: `${BASE}/img/stock/pre-incubation.webp`,
     stage: "Idea stage",
     bullets: ["Idea validation workshops", "Prototype development support", "Business model structuring", "Mentor reviews"],
     eligibility: ["Students, faculty, alumni or outside founders", "An idea or early prototype (TRL 1–3)", "Company registration not needed yet"],
@@ -116,7 +116,7 @@ export const programs: Program[] = [
     title: "Incubation",
     duration: "6 months",
     desc: "A seat on campus, lab infrastructure and intensive commercialization support while you build and launch.",
-    img: `${BASE}/img/ai/incubation.webp`,
+    img: `${BASE}/img/stock/incubation.webp`,
     stage: "Prototype to revenue",
     bullets: ["Dedicated seat or cabin", "Lab, instrument and hospital access", "Commercialization, legal, IP and GST support", "Investor demo days"],
     eligibility: ["Registered startup (Pvt Ltd or LLP)", "Working prototype (TRL 4 or above)", "At least one full-time founder on campus"],
@@ -148,17 +148,17 @@ export const partners: { title: string; tag: string; desc: string; url: string; 
   { title: "Sri Ramachandra (SRIHER)", tag: "Host institution", desc: "Hospital, clinical trials facility, GLP animal facility and labs across twelve faculties.", url: "https://sriramachandra.edu", img: `${BASE}/img/sriher/hospital-03.webp`, logo: `${BASE}/img/logos/sriher.png` },
   { title: "C-CAMP", tag: "Ecosystem · Tech transfer", desc: "Co-hosted a Technology Transfer Awareness Programme at SRIHER with SRIIF.", url: "https://www.ccamp.res.in", img: `${BASE}/img/sriher/event-03.webp` },
   { title: "Inger Therapeutics", tag: "Industry · Incubatee", desc: "Suprabody ligand discovery startup; co-hosts SRIIF's hands-on HPLC workshop.", url: "", img: `${BASE}/img/sriher/lab-02.webp` },
-  { title: "Startup India & DST NIDHI", tag: "Government · Schemes", desc: "Seed Fund, NIDHI EIR and NIDHI PRAYAS: schemes SRIIF helps founders apply to.", url: "https://www.startupindia.gov.in", img: `${BASE}/img/ai/fund-gov.webp`, logo: `${BASE}/img/logos/startup-india.png` },
+  { title: "Startup India & DST NIDHI", tag: "Government · Schemes", desc: "Seed Fund, NIDHI EIR and NIDHI PRAYAS: schemes SRIIF helps founders apply to.", url: "https://www.startupindia.gov.in", img: `${BASE}/img/stock/fund-gov.webp`, logo: `${BASE}/img/logos/startup-india.png` },
 ];
 
-/** img: AI photo per service (public/img/ai/svc-*.webp). */
+/** img: stock photo per service (public/img/stock/svc-*.webp, Unsplash licence). */
 export const partneredServices = [
-  { title: "Legal & IP", img: `${BASE}/img/ai/svc-legal.webp`, desc: "Patent filing, trademarks, contracts and compliance through empanelled firms." },
-  { title: "Accounting & GST", img: `${BASE}/img/ai/svc-accounting.webp`, desc: "Bookkeeping, GST filing and ROC compliance at incubatee rates." },
-  { title: "Regulatory Connect", img: `${BASE}/img/ai/svc-regulatory.webp`, desc: "CDSCO, ethics committee and biosafety guidance for health products." },
-  { title: "Cloud & software credits", img: `${BASE}/img/ai/svc-cloud.webp`, desc: "Cloud credits and discounted tools from partner companies." },
-  { title: "Clinical samples & data", img: `${BASE}/img/ai/svc-clinical.webp`, desc: "Access to clinical samples and data under institute approvals." },
-  { title: "Pharma consultants", img: `${BASE}/img/ai/svc-pharma.webp`, desc: "Advice from pharma and medtech industry consultants." },
+  { title: "Legal & IP", img: `${BASE}/img/stock/svc-legal.webp`, desc: "Patent filing, trademarks, contracts and compliance through empanelled firms." },
+  { title: "Accounting & GST", img: `${BASE}/img/stock/svc-accounting.webp`, desc: "Bookkeeping, GST filing and ROC compliance at incubatee rates." },
+  { title: "Regulatory Connect", img: `${BASE}/img/stock/svc-regulatory.webp`, desc: "CDSCO, ethics committee and biosafety guidance for health products." },
+  { title: "Cloud & software credits", img: `${BASE}/img/stock/svc-cloud.webp`, desc: "Cloud credits and discounted tools from partner companies." },
+  { title: "Clinical samples & data", img: `${BASE}/img/stock/svc-clinical.webp`, desc: "Access to clinical samples and data under institute approvals." },
+  { title: "Pharma consultants", img: `${BASE}/img/stock/svc-pharma.webp`, desc: "Advice from pharma and medtech industry consultants." },
 ];
 
 export const team = [
@@ -170,10 +170,10 @@ export const team = [
 
 /** Focus sectors, from SRIIC's page on sriramachandra.edu (Nov 2026). */
 export const focusSectors = [
-  { title: "Healthcare", img: `${BASE}/img/ai/sector-healthcare.webp`, items: ["Medical devices", "Diagnostic kits", "Drug discovery", "AI & ML in healthcare", "Digital health", "Vaccines & therapeutics", "AMR", "One Health"] },
-  { title: "Assistive technology", img: `${BASE}/img/ai/sector-assistive.webp`, items: ["Mobility & independence", "Sensory aids", "Communication & interaction", "Education & assessment"] },
-  { title: "Sports science", img: `${BASE}/img/ai/sector-sports.webp`, items: ["Sports devices", "Wearables", "Sports nutrition", "Sports psychology", "Sports medicine"] },
-  { title: "Climate & sustainability", img: `${BASE}/img/ai/sector-climate.webp`, items: ["Air, water & soil quality", "Energy", "Carbon management", "Food & agriculture", "Waste management"] },
+  { title: "Healthcare", img: `${BASE}/img/stock/sector-healthcare.webp`, items: ["Medical devices", "Diagnostic kits", "Drug discovery", "AI & ML in healthcare", "Digital health", "Vaccines & therapeutics", "AMR", "One Health"] },
+  { title: "Assistive technology", img: `${BASE}/img/stock/sector-assistive.webp`, items: ["Mobility & independence", "Sensory aids", "Communication & interaction", "Education & assessment"] },
+  { title: "Sports science", img: `${BASE}/img/stock/sector-sports.webp`, items: ["Sports devices", "Wearables", "Sports nutrition", "Sports psychology", "Sports medicine"] },
+  { title: "Climate & sustainability", img: `${BASE}/img/stock/sector-climate.webp`, items: ["Air, water & soil quality", "Energy", "Carbon management", "Food & agriculture", "Waste management"] },
 ];
 
 /** Grants and schemes SRIIF has helped startups apply to. */

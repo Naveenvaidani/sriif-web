@@ -8,7 +8,7 @@ import { asset, funding } from "@/lib/site";
 const FUND_ART = [
   { img: "/img/sriher/about-02.webp", alt: "SRIIF at the Tamil Nadu Startup Incubators Summit" },
   { img: "/img/sriher/event-05.webp", alt: "Founders and investors at SRIIF Innovations Demo Day" },
-  { img: "/img/ai/fund-gov.webp", alt: "Incubation manager reviewing a grant application with two founders" },
+  { img: "/img/stock/fund-gov.webp", alt: "Incubation manager reviewing a grant application with two founders" },
   { img: "/img/sriher/event-04.webp", alt: "SRIIF founders at an ecosystem session" },
 ];
 

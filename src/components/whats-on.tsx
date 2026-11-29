@@ -1,14 +1,16 @@
 "use client";
 
+import Image from "next/image";
+
 // "What's happening at SRIIF": an entry pop-up on the home page and a side panel on every public page.
 import { CalendarDays, Megaphone, X } from "lucide-react";
 import Link from "next/link";
+import { asset } from "@/lib/site";
 import { useEffect, useState } from "react";
 import { upcomingEvents, useStore } from "@/lib/store";
 import { DateTile } from "./cms-blocks";
 import { LinkButton } from "./ui";
 
-const SEEN = "sriif-popup-seen";
 
 export function WhatsOnPopup() {
   const { db, ready, day } = useStore();
@@ -16,14 +18,14 @@ export function WhatsOnPopup() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!ready || !p.enabled) return;
-    // Show once per announcement version.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser storage after mount
-    if (localStorage.getItem(SEEN) !== String(p.version)) setOpen(true);
+    // Shown on every load of the home page, like a launch announcement.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- opens after data is ready
+    setOpen(true);
   }, [ready, p.enabled, p.version]);
-  const close = () => { localStorage.setItem(SEEN, String(p.version)); setOpen(false); };
+  const close = () => setOpen(false);
   useEffect(() => {
     if (!open) return;
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape") { localStorage.setItem(SEEN, String(p.version)); setOpen(false); } };
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [open, p.version]);
@@ -31,23 +33,30 @@ export function WhatsOnPopup() {
   const next = upcomingEvents(db.cms.events, day).slice(0, 2);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" onClick={close}>
-      <div role="dialog" aria-modal="true" aria-labelledby="whatson-h" className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="relative bg-brand-dark px-6 pb-6 pt-8 text-white">
-          <button onClick={close} aria-label="Close announcement" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"><X size={20} aria-hidden /></button>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent"><Megaphone size={15} aria-hidden />What&apos;s happening at SRIIF</p>
-          <h2 id="whatson-h" className="display mt-3 text-4xl">{p.title}</h2>
-          <p className="mt-3 text-white/80">{p.body}</p>
+      <div role="dialog" aria-modal="true" aria-labelledby="whatson-h" className="pop-in relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl md:grid-cols-[1.05fr_1fr]" onClick={(e) => e.stopPropagation()}>
+        <button onClick={close} aria-label="Close announcement" className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-brand-dark shadow hover:bg-white"><X size={20} aria-hidden /></button>
+        <div className="relative flex flex-col justify-end overflow-hidden bg-brand-dark p-7 text-white md:p-9">
+          <Image src={asset("/img/stock/popup.webp")} alt="" fill sizes="(min-width:768px) 450px, 100vw" className="object-cover opacity-40" />
+          <span className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/70 to-brand-dark/20" aria-hidden />
+          <div className="relative pt-24 md:pt-40">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent"><Megaphone size={15} aria-hidden />What&apos;s happening at SRIIF</p>
+            <h2 id="whatson-h" className="display mt-3 text-3xl md:text-4xl">{p.title}</h2>
+            <p className="mt-3 text-white/80">{p.body}</p>
+          </div>
         </div>
-        {next.length > 0 && (
-          <ul className="divide-y divide-slate-100 px-6">
-            {next.map((e) => (
-              <li key={e.id}><Link href={`/events/view?id=${e.id}`} onClick={close} className="flex items-center gap-4 py-3 hover:text-brand"><DateTile iso={e.date} /><span><span className="block font-semibold text-brand-dark">{e.title}</span><span className="text-sm text-slate-500">{e.place}</span></span></Link></li>
-            ))}
-          </ul>
-        )}
-        <div className="flex flex-wrap gap-2 border-t border-slate-100 p-6">
-          {p.ctaHref && <LinkButton href={p.ctaHref} variant="accent" className="min-h-11">{p.ctaLabel}</LinkButton>}
-          <LinkButton href="/events" variant="outline" className="min-h-11">See all events</LinkButton>
+        <div className="flex flex-col p-6 md:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Coming up</p>
+          {next.length > 0 && (
+            <ul className="mt-3 divide-y divide-slate-100">
+              {next.map((e) => (
+                <li key={e.id}><Link href={`/events/view?id=${e.id}`} onClick={close} className="flex items-center gap-4 py-4 hover:text-brand"><DateTile iso={e.date} /><span><span className="block font-semibold text-brand-dark">{e.title}</span><span className="text-sm text-slate-500">{e.place}</span></span></Link></li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-auto flex flex-wrap gap-2 pt-6">
+            {p.ctaHref && <LinkButton href={p.ctaHref === "/apply" ? "/incubation#apply" : p.ctaHref} variant="accent" className="min-h-11">{p.ctaLabel}</LinkButton>}
+            <LinkButton href="/events" variant="outline" className="min-h-11">See all events</LinkButton>
+          </div>
         </div>
       </div>
     </div>

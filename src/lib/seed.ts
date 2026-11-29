@@ -273,7 +273,7 @@ const cms: Cms = {
     { id: "eq-stabilizer", name: "Voltage stabilizer", desc: "Protects sensitive instruments from power fluctuations.", img: img("equip/stabilizer.webp"), show: true },
   ],
   slides: [
-    { id: "sl1", title: "Turning research into ventures", sub: "Labs, hospital access and co-working on one campus at SRIHER, Chennai.", img: img("ai/hero-poster.webp"), video: img("ai/hero.mp4"), ctaLabel: "Apply for incubation", ctaHref: "/apply", show: true },
+    { id: "sl1", title: "Turning research into ventures", sub: "Labs, hospital access and co-working on one campus at SRIHER, Chennai.", img: img("stock/hero-poster.webp"), ctaLabel: "Apply for incubation", ctaHref: "/apply", show: true },
     { id: "sl2", title: "Applications close 10 December", sub: "SRIIF Startup Incubation Programme 2026: healthcare, life sciences, assistive tech, sports science and climate innovators across India.", img: img("incubation.webp"), ctaLabel: "See programs", ctaHref: "/incubation", show: true },
     { id: "sl3", title: "Book labs and instruments", sub: "Wet lab, clinical testing and instrumentation labs for incubated startups.", img: img("lab.webp"), ctaLabel: "Tour facilities", ctaHref: "/facilities", show: true },
     { id: "sl4", title: "Demo Day 2027 on 15 January", sub: "Startups pitch to investors, hospital leaders and corporate partners.", img: img("cowork.webp"), ctaLabel: "Events calendar", ctaHref: "/events", show: true },
