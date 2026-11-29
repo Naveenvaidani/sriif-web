@@ -12,14 +12,14 @@ import { cx, LinkButton } from "./ui";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-3 xl:shrink-0 xl:gap-2.5">
-      <Image src={asset("/img/logo-c.png")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full bg-white shadow-md ring-2 ring-brand/10 sm:h-14 sm:w-14 2xl:h-16 2xl:w-16" priority />
+    <Link href="/" className="flex min-w-0 items-center gap-3 xl:shrink-0 xl:gap-2">
+      <Image src={asset("/img/logo-c.png")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full bg-white shadow-md ring-2 ring-brand/10 sm:h-14 sm:w-14 xl:h-12 xl:w-12 2xl:h-16 2xl:w-16" priority />
       <span className="min-w-0">
         {/* Phones: the full name on two even lines, one size, weight and colour. */}
         <span className={cx("block text-[15px] font-extrabold leading-[1.25] tracking-[-0.01em] sm:hidden", light ? "text-white" : "text-brand-dark")}>
           Sri Ramachandra Innovation<br />Incubation Foundation
         </span>
-        <span className={cx("hidden max-w-none text-balance text-[15px] font-bold leading-[1.3] tracking-[-0.01em] sm:block xl:w-[15.5rem] xl:text-base", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
+        <span className={cx("hidden max-w-none text-balance text-[15px] font-bold leading-[1.3] tracking-[-0.01em] sm:block xl:w-[12.75rem] xl:text-[14px] 2xl:w-[15.5rem] 2xl:text-base", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
       </span>
     </Link>
   );
@@ -64,13 +64,15 @@ export function SiteHeader() {
     <header className={cx("sticky top-0 z-40 bg-white transition-shadow", scrolled ? "shadow-md" : "")}>
       <div className="bg-[#f1f3f2]">
       <div className="mx-auto flex max-w-[90rem] items-stretch justify-between gap-3 px-4 py-2.5 sm:px-6 xl:gap-1 xl:px-3 xl:py-0 2xl:gap-4 2xl:px-4">
-        <div className="flex items-center gap-4 xl:py-2.5">
+        <div className="flex shrink-0 items-center gap-3 xl:py-2.5 2xl:gap-4">
+          <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="hidden h-9 w-auto object-contain sm:block xl:h-8 2xl:h-10" />
+          <span className="hidden h-10 w-px bg-slate-300 sm:block" aria-hidden />
           <Logo />
         </div>
         <nav className="ml-auto hidden items-stretch xl:flex" aria-label="Main">
           {nav.map((n) => (
             <div key={n.label} className="group relative flex items-center">
-              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex h-full min-h-[4.5rem] items-center gap-1 whitespace-nowrap px-2.5 text-[14px] font-medium transition-colors hover:text-accent 2xl:px-4 2xl:text-[15px]", (path === n.href || (n.href !== "/" && path.startsWith(n.href))) ? "text-accent" : "text-slate-800")}>
+              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex h-full min-h-[4.5rem] items-center gap-1 whitespace-nowrap px-2 text-[14px] font-medium transition-colors hover:text-accent 2xl:px-4 2xl:text-[15px]", (path === n.href || (n.href !== "/" && path.startsWith(n.href))) ? "text-accent" : "text-slate-800")}>
                 {n.label}{n.children && <ChevronDown size={14} className="transition group-hover:rotate-180" aria-hidden />}
               </Link>
               {n.children && (

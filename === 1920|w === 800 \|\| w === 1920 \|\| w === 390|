@@ -1,0 +1,1 @@
+  if (w === 1440 || w === 1280 || || w === 1920) await p.screenshot({ path: process.env.S + "/hdr-" + w + ".png", clip: { x: 0, y: 0, width: w, height: 100 } });

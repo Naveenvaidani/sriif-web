@@ -274,7 +274,7 @@ export function FaqBlock({ preview }: { preview?: boolean }) {
 }
 
 /** Cover photo per Join Us role (home page; the Join page uses its own photos). */
-const JOIN_ART = ["/img/stock/svc-pharma.webp", "/img/stock/join-investor.webp"];
+const JOIN_ART = ["/img/stock/join-mentor.webp", "/img/stock/join-investor.webp"];
 
 /** Join Us: ecosystem supporters (kept separate from the startup portal). */
 export function JoinBlock() {
