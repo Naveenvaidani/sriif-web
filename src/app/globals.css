@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme inline {
+@theme {
   --color-brand: #1b60b1;
   --color-brand-dark: #0a1630;
   --color-brand-50: #eef4fb;
@@ -194,3 +194,19 @@ label:has(input[type="file"]) {
 
 /* Royal red on dark backgrounds: use a lighter tint so it stays readable */
 .bg-brand-dark .text-accent, [class*="bg-[#0a1630]"] .text-accent, [class*="bg-[#070f22]"] .text-accent { color: #ffa3a7; }
+
+/* Admin and startup portal: royal blue as the dominant accent, no red */
+.theme-portal { --color-accent: #1b60b1; --color-coral: #1b60b1; --color-teal: #3d7fd6; }
+.theme-portal .bg-accent, .theme-portal .bg-coral { background-color: #1b60b1; }
+.theme-portal .bg-teal { background-color: #3d7fd6; }
+.theme-portal .bg-accent\/15 { background-color: rgb(27 96 177 / .15); } .theme-portal .bg-accent\/20 { background-color: rgb(27 96 177 / .2); }
+.theme-portal .bg-accent\/25 { background-color: rgb(27 96 177 / .25); } .theme-portal .bg-accent\/40 { background-color: rgb(27 96 177 / .4); }
+.theme-portal .text-accent { color: #1b60b1; }
+.theme-portal .border-accent { border-color: #1b60b1; } .theme-portal .border-accent\/60 { border-color: rgb(27 96 177 / .6); }
+.theme-portal .from-accent, .theme-portal .from-coral { --tw-gradient-from: #1b60b1; }
+.theme-portal .from-teal, .theme-portal .via-teal { --tw-gradient-from: #3d7fd6; --tw-gradient-via: #3d7fd6; }
+.theme-portal .to-coral, .theme-portal .to-teal { --tw-gradient-to: #3d7fd6; }
+.theme-portal .ring-teal\/40 { --tw-ring-color: rgb(61 127 214 / .4); }
+.theme-portal .btn-shine { background-color: #1b60b1; }
+.theme-portal .bg-brand-dark .text-accent { color: #9cc3f2; }
+.theme-portal .bg-accent.text-brand-dark { color: #fff; }

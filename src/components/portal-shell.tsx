@@ -96,7 +96,7 @@ export function PortalShell({ role, nav, children }: { role: Role; nav: NavItem[
   const initials = user.name.replace(/^(Dr\.|Mr\.|Ms\.)\s*/, "").split(" ").map((x) => x[0]).slice(0, 2).join("");
 
   return (
-    <div className="flex min-h-screen flex-1 bg-slate-50">
+    <div className="theme-portal flex min-h-screen flex-1 bg-slate-50">
       <aside className={cx("no-print fixed inset-y-0 left-0 z-40 flex w-68 flex-col bg-brand-dark transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full", hidden && "lg:hidden")}>
         <div className="flex items-center justify-between border-b border-white/10 p-4">
           <Link href="/" className="flex items-center gap-3">
