@@ -76,7 +76,7 @@ export function PartnersBlock() {
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f08a8e]">Partners & ecosystem</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffa3a7]">Partners & ecosystem</p>
             <h2 id="partners-h" className="display mt-2 max-w-3xl text-4xl md:text-6xl">Backed by government, industry and <span className="grad-text-light">academia</span></h2>
           </div>
           <div className="flex gap-2">
@@ -92,7 +92,7 @@ export function PartnersBlock() {
                   <button role="tab" aria-selected={on} onClick={() => setI(k)}
                     className={cx("group relative w-full border-b border-white/10 py-4 pl-6 text-left transition-colors", on ? "text-white" : "text-white/45 hover:text-white/80")}>
                     <span className="absolute left-0 top-0 h-full w-0.5 bg-white/10" aria-hidden>
-                      {on && <span key={`${i}-${paused}`} className={cx("absolute left-0 top-0 w-full bg-gradient-to-b from-violet to-[#f08a8e]", paused ? "h-full" : "partner-progress-v")} />}
+                      {on && <span key={`${i}-${paused}`} className={cx("absolute left-0 top-0 w-full bg-gradient-to-b from-violet to-[#ffa3a7]", paused ? "h-full" : "partner-progress-v")} />}
                     </span>
                     <span className="flex items-baseline gap-4">
                       <span className="w-6 text-xs tabular-nums text-white/40">{String(k + 1).padStart(2, "0")}</span>
@@ -117,10 +117,10 @@ export function PartnersBlock() {
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a1630]/90 via-transparent to-transparent" />
                   <div className={cx("absolute inset-x-6 bottom-6 flex flex-wrap items-end justify-between gap-4 transition-all delay-300 duration-700", on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-widest text-[#e0424a]">{p.tag}</p>
+                      <p className="text-xs font-semibold uppercase tracking-widest text-[#ffa3a7]">{p.tag}</p>
                       {p.logo && <span className="mt-3 inline-flex h-14 items-center rounded-2xl bg-white px-4 shadow-lg"><Image src={p.logo} alt={p.title} width={140} height={40} style={{ height: 34, width: "auto" }} className="object-contain" /></span>}
                     </div>
-                    {p.url && <a href={p.url} target="_blank" rel="noreferrer" tabIndex={on ? 0 : -1} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-5 text-sm font-semibold text-[#0a1630] transition hover:bg-[#f08a8e]">Visit website<ArrowUpRight size={16} aria-hidden /><span className="sr-only"> for {p.title} (opens in new tab)</span></a>}
+                    {p.url && <a href={p.url} target="_blank" rel="noreferrer" tabIndex={on ? 0 : -1} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-5 text-sm font-semibold text-[#0a1630] transition hover:bg-[#ffa3a7]">Visit website<ArrowUpRight size={16} aria-hidden /><span className="sr-only"> for {p.title} (opens in new tab)</span></a>}
                   </div>
                 </div>
               );
