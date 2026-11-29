@@ -19,7 +19,7 @@ export function SectionTabs({ tabs }: { tabs: readonly (readonly [keyof typeof I
     return () => io.disconnect();
   }, [tabs]);
   return (
-    <nav aria-label="On this page" className="sticky top-[68px] z-30 border-b border-slate-200 bg-white shadow-[0_8px_24px_-16px_rgba(15,23,42,0.25)] md:top-[120px]">
+    <nav aria-label="On this page" className="sticky top-[68px] z-30 border-b border-slate-200 bg-white shadow-[0_8px_24px_-16px_rgba(15,23,42,0.25)] md:top-[76px] 2xl:top-[84px]">
       <div className="mx-auto max-w-7xl px-4 py-3">
         <ul className="flex gap-1 overflow-x-auto rounded-2xl bg-surface p-1.5 [scrollbar-width:none] md:inline-flex">
           {tabs.map(([id, label]) => {

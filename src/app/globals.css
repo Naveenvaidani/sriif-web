@@ -162,4 +162,4 @@ label:has(input[type="file"]) {
 @keyframes net-core { 50% { transform: scale(1.6); opacity: .6; } }
 
 /* Anchored sections clear the two-row sticky header (and page tabs) on tablets and up */
-@media (min-width: 768px) { .scroll-mt-28, .scroll-mt-32 { scroll-margin-top: 13rem; } }
+@media (min-width: 768px) { .scroll-mt-28, .scroll-mt-32 { scroll-margin-top: 10rem; } }

@@ -35,7 +35,7 @@ function AuthButton() {
 function StripAuth() {
   const { user, ready } = useStore();
   const href = ready && user ? homeFor(user.role) : "/login";
-  return <Link href={href} className="flex min-h-9 items-center gap-1.5 text-[13px] font-medium text-white/85 transition hover:text-white"><Lock size={14} aria-hidden />{ready && user ? "My portal" : "Login"}</Link>;
+  return <Link href={href} className="flex min-h-9 items-center gap-1.5 whitespace-nowrap px-2 text-[14px] font-medium text-slate-700 transition hover:text-accent"><Lock size={14} aria-hidden />{ready && user ? "My portal" : "Login"}</Link>;
 }
 
 export function SiteHeader() {
@@ -62,29 +62,15 @@ export function SiteHeader() {
   }, []);
   return (
     <header className={cx("sticky top-0 z-40 bg-white transition-shadow", scrolled ? "shadow-md" : "")}>
-      {/* Top strip: tagline, login and apply (iTNT layout) */}
-      <div className="hidden bg-[#0a1630] text-white md:block">
-        <div className="mx-auto flex h-11 max-w-[90rem] items-center justify-between px-6 xl:px-3 2xl:px-4">
-          <p className="display text-sm tracking-[0.12em]">#RESEARCHTOVENTURES</p>
-          <div className="flex items-center gap-5">
-            <StripAuth />
-            <Link href="/incubation#apply" className="group flex items-center gap-2 rounded-full bg-white py-1 pl-4 pr-1 text-[13px] font-semibold text-brand-dark transition hover:bg-accent hover:text-white">
-              Apply for Incubation<span className="grid size-7 place-items-center rounded-full bg-accent text-white transition group-hover:bg-white group-hover:text-accent"><ArrowRight size={14} aria-hidden /></span>
-            </Link>
-          </div>
-        </div>
-      </div>
-      <div className="border-b border-slate-200 bg-[#f1f3f2]">
+      <div className="bg-[#f1f3f2]">
       <div className="mx-auto flex max-w-[90rem] items-stretch justify-between gap-3 px-4 py-2.5 sm:px-6 xl:gap-1 xl:px-3 xl:py-0 2xl:gap-4 2xl:px-4">
         <div className="flex items-center gap-4 xl:py-2.5">
-          <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="hidden h-11 w-auto object-contain lg:block" />
-          <span className="hidden h-12 w-px bg-slate-300 lg:block" aria-hidden />
           <Logo />
         </div>
         <nav className="ml-auto hidden items-stretch xl:flex" aria-label="Main">
           {nav.map((n) => (
-            <div key={n.label} className="group relative flex items-center border-l border-slate-300/70 first:border-l-0">
-              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex h-full min-h-[4.5rem] items-center gap-1 whitespace-nowrap px-3 text-[15px] font-medium transition-colors hover:text-accent 2xl:px-4 2xl:text-base", (path === n.href || (n.href !== "/" && path.startsWith(n.href))) ? "text-accent" : "text-slate-800")}>
+            <div key={n.label} className="group relative flex items-center">
+              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex h-full min-h-[4.5rem] items-center gap-1 whitespace-nowrap px-2.5 text-[14px] font-medium transition-colors hover:text-accent 2xl:px-4 2xl:text-[15px]", (path === n.href || (n.href !== "/" && path.startsWith(n.href))) ? "text-accent" : "text-slate-800")}>
                 {n.label}{n.children && <ChevronDown size={14} className="transition group-hover:rotate-180" aria-hidden />}
               </Link>
               {n.children && (
@@ -97,6 +83,12 @@ export function SiteHeader() {
             </div>
           ))}
         </nav>
+        <div className="hidden items-center gap-2 pl-3 xl:flex">
+          <StripAuth />
+          <Link href="/incubation#apply" className="group flex items-center gap-2 whitespace-nowrap rounded-full bg-accent py-1 pl-4 pr-1 text-[13px] font-semibold text-white transition hover:brightness-95">
+            Apply<span className="grid size-7 place-items-center rounded-full bg-white text-accent"><ArrowRight size={14} aria-hidden /></span>
+          </Link>
+        </div>
         <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-white shadow-md transition hover:brightness-95 xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}</button>
       </div>
       </div>
