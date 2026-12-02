@@ -238,7 +238,7 @@ export function EventsBlock() {
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
             <LinkButton href="/events" size="sm"><CalendarDays size={16} aria-hidden />Full calendar</LinkButton>
-            <LinkButton href="/events#gallery" size="sm" variant="outline">Gallery</LinkButton>
+            <LinkButton href="/media" size="sm" variant="outline">Gallery</LinkButton>
           </div>
         </div>
       </div>
@@ -274,7 +274,7 @@ export function FaqBlock({ preview }: { preview?: boolean }) {
 }
 
 /** Cover photo per Join Us role (home page; the Join page uses its own photos). */
-const JOIN_ART = ["/img/stock/join-mentor.webp", "/img/stock/join-investor.webp"];
+const JOIN_ART = ["/img/sriher/event-08.webp", "/img/investor-india.jpg"];
 
 /** Join Us: ecosystem supporters (kept separate from the startup portal). */
 export function JoinBlock() {

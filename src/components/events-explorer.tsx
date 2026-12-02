@@ -56,7 +56,7 @@ export function EventsExplorer() {
         </div>
       </div>
 
-      <aside className="grid content-start gap-6">
+      <aside className="grid content-start gap-6 lg:sticky lg:top-28 lg:self-start">
         <section aria-label="Event calendar" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
             <button onClick={() => shift(-1)} aria-label="Previous month" className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100"><ChevronLeft size={18} aria-hidden /></button>

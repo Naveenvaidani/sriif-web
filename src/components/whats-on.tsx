@@ -39,7 +39,7 @@ export function WhatsOnPopup() {
       <div role="dialog" aria-modal="true" aria-labelledby="whatson-h" className="pop-in relative grid max-h-[88dvh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white shadow-2xl md:grid-cols-[1.05fr_1fr] md:overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <button onClick={close} aria-label="Close announcement" className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-brand-dark shadow hover:bg-white"><X size={20} aria-hidden /></button>
         <div className="relative flex flex-col justify-end overflow-hidden bg-brand-dark p-7 text-white md:p-9">
-          <Image src={asset("/img/stock/popup.webp")} alt="" fill sizes="(min-width:768px) 450px, 100vw" className="object-cover opacity-40" />
+          <Image src={asset("/img/sriif1.webp")} alt="" fill sizes="(min-width:768px) 450px, 100vw" className="object-cover opacity-40" />
           <span className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/70 to-brand-dark/20" aria-hidden />
           <div className="relative pt-10 md:pt-40">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent"><Megaphone size={15} aria-hidden />What&apos;s happening at SRIIF</p>
@@ -81,8 +81,8 @@ export function WhatsOnRail() {
   return (
     <>
       <button onClick={() => setOpen(true)} aria-expanded={open} aria-controls="whatson-panel"
-        className="no-print fixed bottom-4 right-4 z-30 flex min-h-12 items-center gap-2 rounded-full bg-brand-dark px-4 text-xs font-semibold uppercase tracking-wider text-white shadow-lg hover:bg-brand md:bottom-auto md:right-0 md:top-1/2 md:min-h-0 md:-translate-y-1/2 md:rounded-l-xl md:rounded-r-none md:px-2.5 md:py-4 md:[writing-mode:vertical-rl]">
-        <CalendarDays size={16} className="text-accent md:rotate-90" aria-hidden /><span className="sr-only md:not-sr-only">Upcoming events</span>{list.length > 0 && <span className="rounded-full bg-accent px-1.5 py-0.5 text-brand-dark [writing-mode:horizontal-tb]">{list.length}</span>}
+        className="no-print fixed bottom-4 right-4 z-30 flex min-h-10 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[11px] font-semibold uppercase tracking-wider text-white shadow-lg ring-1 ring-white/20 transition hover:bg-brand-dark md:bottom-auto md:right-0 md:top-1/2 md:min-h-0 md:-translate-y-1/2 md:rounded-l-lg md:rounded-r-none md:px-1.5 md:py-2.5 md:text-[10px] md:[writing-mode:vertical-rl]">
+        <CalendarDays size={13} className="text-white/90 md:rotate-90" aria-hidden /><span className="sr-only md:not-sr-only">Upcoming events</span>{list.length > 0 && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-white [writing-mode:horizontal-tb]">{list.length}</span>}
       </button>
       {open && <div className="fixed inset-0 z-40 bg-slate-900/40" onClick={() => setOpen(false)} aria-hidden />}
       <aside id="whatson-panel" aria-label="Upcoming events" aria-hidden={!open}

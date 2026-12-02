@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, ExternalLink, Pause, Play, Building2, CheckCircle2, FlaskConical, Handshake, Lightbulb, Rocket, UserRoundCheck, XCircle , Users, IndianRupee, TrendingUp, GraduationCap, ShieldCheck, Send, Search, Presentation, UserPlus, Hammer } from "lucide-react";
+import { ArrowRight, BadgeCheck, ExternalLink, Building2, CheckCircle2, FlaskConical, Handshake, Lightbulb, Rocket, UserRoundCheck, XCircle , Users, IndianRupee, TrendingUp, GraduationCap, ShieldCheck, Send, Search, Presentation, UserPlus, Hammer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +26,7 @@ export function Hero() {
   const slides = db.cms.slides.filter((x) => x.show);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touchX = useRef<number | null>(null);
   const n = slides.length;
   const cur = n ? i % n : 0;
   useEffect(() => {
@@ -36,23 +37,32 @@ export function Hero() {
   if (!n) return null;
   return (
     <section aria-roledescription="carousel" aria-label="Highlights" className="relative isolate overflow-hidden bg-brand-dark text-white"
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setPaused(true); }}
+      onTouchEnd={(e) => {
+        if (touchX.current !== null && n > 1) {
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 40) setI((v) => (v + (dx < 0 ? 1 : n - 1)) % n);
+        }
+        touchX.current = null;
+        setPaused(false);
+      }}>
       <div className="aurora mix-blend-screen" aria-hidden><i /><i /><i /></div>
-      <div className="relative min-h-[36rem] md:min-h-[42rem]">
+      <div className="relative min-h-[28rem] sm:min-h-[36rem] md:min-h-[42rem]">
         {slides.map((s, k) => (
           <div key={s.id} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} inert={k !== cur}
             className={cx("absolute inset-0 transition-opacity duration-700", k === cur ? "opacity-100" : "pointer-events-none opacity-0")}>
             {(s.video ?? seed.cms.slides.find((x) => x.id === s.id)?.video)
-              ? <video className="absolute inset-0 -z-10 h-full w-full object-cover" src={s.video ?? seed.cms.slides.find((x) => x.id === s.id)?.video} poster={s.img || undefined} autoPlay muted loop playsInline preload={k === 0 ? "auto" : "none"} aria-hidden />
+              ? <video className="absolute inset-0 -z-10 h-full w-full object-cover" src={s.video ?? seed.cms.slides.find((x) => x.id === s.id)?.video} poster={s.img || undefined} autoPlay muted loop playsInline preload={k <= 1 ? "auto" : "metadata"} aria-hidden />
               : s.img && <Image src={s.img} alt="" fill priority={k === 0} loading={k === 0 ? undefined : "lazy"} sizes="100vw" className={cx("-z-10 object-cover", k === cur && "kenburns")} />}
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#120c3a]/95 via-brand-dark/70 to-transparent" aria-hidden />
-            <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-4 py-20">
+            <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-4 py-14 sm:py-20">
               <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-white ring-1 ring-white/25 backdrop-blur">
                 <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />SRIIF · SRIHER, Chennai
               </p>
-              {k === 0 ? <h1 className="display mt-5 max-w-3xl text-5xl sm:text-6xl lg:text-7xl">{s.title}</h1> : <h2 className="display mt-5 max-w-3xl text-5xl sm:text-6xl lg:text-7xl">{s.title}</h2>}
-              <p className="mt-5 max-w-xl text-lg text-white/85">{s.sub}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              {k === 0 ? <h1 className="display mt-5 max-w-3xl text-4xl sm:text-6xl lg:text-7xl">{s.title}</h1> : <h2 className="display mt-5 max-w-3xl text-4xl sm:text-6xl lg:text-7xl">{s.title}</h2>}
+              <p className="mt-4 max-w-xl text-base text-white/85 sm:mt-5 sm:text-lg">{s.sub}</p>
+              <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
                 <LinkButton href="/incubation#apply" variant="accent" className="min-h-12 bg-gradient-to-r from-violet to-teal px-6 text-base text-white hover:opacity-90">Apply for incubation</LinkButton>
                 <LinkButton href="/login" variant="outline" className="min-h-12 border-white/40 bg-transparent px-6 text-base text-white hover:bg-white/10">Portal login</LinkButton>
               </div>
@@ -65,7 +75,6 @@ export function Hero() {
           <div className="flex gap-2">
             {slides.map((s, k) => <button key={s.id} onClick={() => setI(k)} aria-label={`Go to slide ${k + 1}`} aria-current={k === cur} className="flex h-11 min-w-8 items-center justify-center"><span className={cx("block h-1.5 rounded-full transition-all", k === cur ? "w-10 bg-accent" : "w-5 bg-white/40")} /></button>)}
           </div>
-          <button onClick={() => setPaused((v) => !v)} aria-label={paused ? "Play slides" : "Pause slides"} className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}</button>
         </div>
       )}
     </section>
@@ -85,6 +94,7 @@ function PhotoDeck() {
   const [top, setTop] = useState(0);
   const [hover, setHover] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const touchX = useRef<number | null>(null);
   const n = DECK.length;
   useEffect(() => {
     if (hover) return;
@@ -95,6 +105,15 @@ function PhotoDeck() {
     <div className="relative aspect-[18/13] w-full [perspective:1200px]"
       onMouseEnter={() => setHover(true)} onMouseLeave={() => { setHover(false); setTilt({ x: 0, y: 0 }); }}
       onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setTilt({ x: ((e.clientY - r.top) / r.height - 0.5) * -10, y: ((e.clientX - r.left) / r.width - 0.5) * 12 }); }}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setHover(true); }}
+      onTouchEnd={(e) => {
+        if (touchX.current !== null) {
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 35) setTop((v) => (v + (dx < 0 ? 1 : n - 1)) % n);
+        }
+        touchX.current = null;
+        setHover(false);
+      }}
       onClick={() => setTop((v) => (v + 1) % n)} role="button" tabIndex={0} aria-label="Next photo" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTop((v) => (v + 1) % n); } }}>
       <div className="relative h-full w-full transition-transform duration-300 ease-out [transform-style:preserve-3d]" style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
         {DECK.map((d, k) => {
@@ -123,7 +142,7 @@ export function AboutBlock() {
   const { db } = useStore();
   return (
     <Container>
-      <div className="grid items-center gap-12 lg:grid-cols-2">
+      <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-12">
         <div className="relative">
           {db.cms.media?.about
             ? <video src={db.cms.media.about} poster={asset("/img/sriif1.webp")} autoPlay muted loop playsInline className="aspect-[18/13] w-full rounded-2xl object-cover shadow-lg" aria-label="Inside SRIIF" />
@@ -148,17 +167,14 @@ export function AboutBlock() {
 const WHY_ICONS = [Users, IndianRupee, TrendingUp, Building2, GraduationCap, ShieldCheck];
 const STEP_ICONS = [Send, Search, Presentation, UserPlus, Hammer];
 
-const PASTELS = ["bg-lilac", "bg-brand-dark", "bg-peach", "bg-mint", "bg-sky", "bg-rose"];
-
 function WhyTile({ w, i, className }: { w: (typeof why)[number]; i: number; className?: string }) {
-  const dark = i === 1;
   const I = WHY_ICONS[i];
   return (
-    <div className={cx("rv-up shine group flex items-start gap-5 rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl", PASTELS[i], dark ? "text-white" : "text-brand-dark", className)}>
-      <span className={cx("grid size-14 shrink-0 place-items-center rounded-xl shadow-md transition group-hover:scale-105", dark ? "bg-accent text-white" : "bg-gradient-to-br from-brand to-brand-dark text-white")}><I size={26} strokeWidth={1.8} aria-hidden /></span>
+    <div className={cx("rv-up shine group flex items-start gap-5 rounded-2xl bg-[#eef4fb] p-6 text-brand-dark ring-1 ring-brand/15 transition duration-300 hover:-translate-y-1 hover:shadow-xl", className)}>
+      <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-md transition group-hover:scale-105"><I size={26} strokeWidth={1.8} aria-hidden /></span>
       <div>
         <h3 className="display text-2xl">{w.title}</h3>
-        <p className={cx("mt-1.5 text-sm", dark ? "text-white/75" : "text-brand-dark/75")}>{w.desc}</p>
+        <p className="mt-1.5 text-sm text-brand-dark/75">{w.desc}</p>
       </div>
     </div>
   );
@@ -180,8 +196,8 @@ export function WhyBlock() {
 
 /** Stand-out section: dark aurora stage, glowing rotating borders, cursor spotlight and 3D tilt. */
 export function ProgramsBlock() {
-  const { db } = useStore();
   const move = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
     const el = e.currentTarget, r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     el.style.setProperty("--mx", `${x * 100}%`); el.style.setProperty("--my", `${y * 100}%`);
@@ -190,17 +206,16 @@ export function ProgramsBlock() {
   const leave = (e: React.MouseEvent<HTMLDivElement>) => { e.currentTarget.style.transform = ""; };
   return (
     <section className="relative isolate overflow-hidden bg-[#0a1024] text-white">
-      <BgMedia video={db.cms.media?.programs} img={asset("/img/stock/programs-bg.webp")} className="opacity-50" />
       <div className="aurora" aria-hidden><i /><i /><i /></div>
-      <div className="relative mx-auto max-w-7xl px-4 py-24">
+      <div className="relative mx-auto max-w-7xl px-4 py-16 md:py-24">
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#ffa3a7]"><span className="h-0.5 w-6 bg-[#ffa3a7]" aria-hidden />Programs</p>
-        <h2 className="display rv-blur mt-3 max-w-3xl text-5xl md:text-7xl">Two tracks. <span className="grad-text-light">One launchpad.</span></h2>
+        <h2 className="display rv-blur mt-3 max-w-3xl text-4xl sm:text-5xl md:text-7xl">Two tracks. <span className="grad-text-light">One launchpad.</span></h2>
         <p className="mt-4 max-w-xl text-white/70">Start with an idea in Pre-Incubation, or scale a working product in Incubation.</p>
         <div className="mt-14 grid gap-8 md:grid-cols-2">
           {programs.map((p, i) => (
             <div key={p.slug} onMouseMove={move} onMouseLeave={leave} className={cx("glow-card", i === 0 ? "rv-left" : "rv-right")} style={{ animationDelay: `${i * -3}s` }}>
               <div className="inner flex flex-col">
-                <div className="relative h-60"><Image src={asset(`/img/stock/${p.slug}.webp`)} alt="" fill className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" /><div className="absolute inset-0 bg-gradient-to-t from-[#0d1630] via-transparent to-transparent" /></div>
+                <div className="relative h-60"><Image src={p.img} alt="" fill className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" /><div className="absolute inset-0 bg-gradient-to-t from-[#0d1630] via-transparent to-transparent" /></div>
                 <div className="relative flex flex-1 flex-col p-7">
                   <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#ffa3a7]">{p.duration} · {p.stage}</span>
                   <h3 className="display mt-3 text-4xl">{p.title}</h3>
@@ -269,39 +284,30 @@ export function FacilitiesBlock({ all }: { all?: boolean }) {
 }
 
 
-const TEAM_TONES = [
-  { card: "from-[#efe9ff] to-[#e3f4ff]", ring: "from-violet via-teal to-[#e0424a]", chip: "bg-violet text-white" },
-  { card: "from-[#e4fbf1] to-[#eef6ff]", ring: "from-teal via-[#ffa3a7] to-violet", chip: "bg-teal text-white" },
-  { card: "from-[#fdeeee] to-[#ffe8f1]", ring: "from-coral via-[#e0424a] to-[#ffa3a7]", chip: "bg-coral text-white" },
-  { card: "from-[#e8f1ff] to-[#f4ecff]", ring: "from-[#3d7fd6] via-violet to-[#ffa3a7]", chip: "bg-[#3d7fd6] text-white" },
-];
 const initialsOf = (name: string) => name.replace(/^(Dr\.|Mr\.|Ms\.)\s*/, "").split(" ").filter((x) => x.length > 1).map((x) => x[0]).slice(0, 2).join("");
 
-/** Program team: gradient cards, photo inside a spinning colour ring, staggered reveal. */
+/** Program team: uniform single-colour cards, photo inside a spinning brand ring, staggered reveal. */
 export function TeamBlock() {
   return (
     <Container>
       <SectionHead label="Our team" title="The people behind" mark="SRIIF" sub="The program team that runs SRIIF day to day." />
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {team.map((t, i) => {
-          const tone = TEAM_TONES[i % TEAM_TONES.length];
-          return (
-            <article key={t.name} className={cx("rv-up group relative flex flex-col items-center overflow-hidden rounded-[2rem] bg-gradient-to-br p-7 text-center shadow-sm ring-1 ring-white transition duration-500 hover:-translate-y-2 hover:shadow-2xl", tone.card)} style={{ animationDelay: `${i * 80}ms` }}>
-              <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/50 blur-2xl transition duration-700 group-hover:scale-150" aria-hidden />
-              <div className="relative h-36 w-36">
-                <span className={cx("absolute inset-0 rounded-full bg-gradient-to-tr opacity-90 [animation:spin_8s_linear_infinite] motion-reduce:animate-none", tone.ring)} aria-hidden />
-                <div className="absolute inset-[5px] overflow-hidden rounded-full bg-white">
-                  {t.img
-                    ? <Image src={t.img} alt={t.name} fill sizes="144px" className="object-cover transition duration-700 group-hover:scale-110" />
-                    : <span className="display flex h-full w-full items-center justify-center bg-gradient-to-br from-white to-[#eef2fb] text-5xl text-brand-dark/80" aria-hidden>{initialsOf(t.name)}</span>}
-                </div>
+        {team.map((t, i) => (
+          <article key={t.name} className="rv-up group relative flex flex-col items-center overflow-hidden rounded-[2rem] bg-[#eef4fb] p-7 text-center shadow-sm ring-1 ring-brand/15 transition duration-500 hover:-translate-y-2 hover:shadow-2xl" style={{ animationDelay: `${i * 80}ms` }}>
+            <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/50 blur-2xl transition duration-700 group-hover:scale-150" aria-hidden />
+            <div className="relative h-36 w-36">
+              <span className="absolute inset-0 rounded-full bg-gradient-to-tr from-brand via-[#3d7fd6] to-brand-dark opacity-90 [animation:spin_8s_linear_infinite] motion-reduce:animate-none" aria-hidden />
+              <div className="absolute inset-[5px] overflow-hidden rounded-full bg-white">
+                {t.img
+                  ? <Image src={t.img} alt={t.name} fill sizes="144px" className="object-cover transition duration-700 group-hover:scale-110" />
+                  : <span className="display flex h-full w-full items-center justify-center bg-gradient-to-br from-white to-[#eef2fb] text-5xl text-brand-dark/80" aria-hidden>{initialsOf(t.name)}</span>}
               </div>
-              <h3 className="mt-5 text-lg font-bold text-brand-dark">{t.name}</h3>
-              <span className={cx("mt-2 rounded-full px-3 py-1 text-xs font-semibold", tone.chip)}>{t.role}</span>
-              <p className="mt-3 text-sm text-slate-600">{t.desc}</p>
-            </article>
-          );
-        })}
+            </div>
+            <h3 className="mt-5 text-lg font-bold text-brand-dark">{t.name}</h3>
+            <span className="mt-2 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">{t.role}</span>
+            <p className="mt-3 text-sm text-slate-600">{t.desc}</p>
+          </article>
+        ))}
       </div>
     </Container>
   );
@@ -407,7 +413,7 @@ export function CtaBlock({ title = "Ready to turn your idea into a company?", su
   const { db } = useStore();
   return (
     <section className="relative isolate overflow-hidden bg-brand-dark text-white">
-      <BgMedia video={db.cms.media?.cta} img={asset("/img/stock/cta.webp")} className="opacity-35" />
+      <BgMedia video={db.cms.media?.cta} img={asset("/img/herohome.webp")} className="opacity-35" />
       <span className="absolute inset-0 -z-10 bg-gradient-to-br from-brand-dark via-brand-dark/85 to-[#12305e]/70" aria-hidden />
       <span className="absolute -right-24 -top-24 -z-10 size-96 rounded-full bg-accent/25 blur-3xl" aria-hidden />
       <span className="absolute -bottom-24 -left-24 -z-10 size-96 rounded-full bg-brand/40 blur-3xl" aria-hidden />

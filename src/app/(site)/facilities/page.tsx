@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { PageFaq } from "@/components/page-faq";
-import { CampusStrip, CtaBlock, EquipmentBlock, FacilitiesBlock, ServicesBlock } from "@/components/sections";
+import { CtaBlock, EquipmentBlock, FacilitiesBlock, ServicesBlock } from "@/components/sections";
 import { Container, PageHero, SectionHead } from "@/components/site-chrome";
 import { SectionTabs } from "@/components/section-tabs";
 import { LinkButton } from "@/components/ui";
@@ -27,7 +27,7 @@ const support = [
   { title: "GLP animal facility", tag: "OECD GLP", desc: "OECD GLP-certified CEFTE for toxicology and pharmacology.", img: "/img/sriher/lab-10.webp" },
   { title: "Clinical trials facility", tag: "CDSCO", desc: "CDSCO-approved, DCGI-audited; ICH-GCP studies and device testing.", img: "/img/sriher/hospital-02.webp" },
   { title: "NABL central laboratory", tag: "NABL", desc: "Biochemistry, pathology, microbiology, histopathology and genetics.", img: "/img/sriher/lab-02.webp" },
-  { title: "Ethics & biosafety", tag: "Committees", desc: "IEC, IBSC, IAEC and stem-cell committees on campus.", img: "/img/stock/sector-healthcare.webp" },
+  { title: "Ethics & biosafety", tag: "Committees", desc: "IEC, IBSC, IAEC and stem-cell committees on campus.", img: "/img/sriher/lab-03.webp" },
   { title: "Tertiary care hospital", tag: "Pilots", desc: "ICUs, operating theatres and a large outpatient base for pilots.", img: "/img/sriher/hospital-04.webp" },
 ];
 
@@ -35,7 +35,7 @@ const support = [
 export default function Facilities() {
   return (
     <>
-      <PageHero eyebrow="Facilities" title="Labs, hospital access and co-working on one campus" sub="Everything an incubated startup can use at SRIHER: spaces, labs, instruments and partnered services. Incubated startups book from their portal." img="/img/stock/incubation.webp">
+      <PageHero eyebrow="Facilities" title="Labs, hospital access and co-working on one campus" sub="Everything an incubated startup can use at SRIHER: spaces, labs, instruments and partnered services. Incubated startups book from their portal." img="/img/sriif1.webp">
         <LinkButton href={links.regulatoryForm} external variant="accent">Regulatory Connect form</LinkButton>
       </PageHero>
       <SectionTabs tabs={TABS} />
@@ -79,7 +79,6 @@ export default function Facilities() {
         </Container>
       </section>
 
-      <CampusStrip />
       <EquipmentBlock />
       <div id="services" className="scroll-mt-32"><ServicesBlock /></div>
       <PageFaq page="facilities" theme="teal" />

@@ -56,14 +56,12 @@ export function SiteHeader() {
       <div className="bg-[#f1f3f2]">
       <div className="mx-auto flex max-w-[90rem] items-stretch justify-between gap-3 px-4 py-2.5 sm:px-6 xl:gap-1 xl:px-3 xl:py-0 2xl:gap-4 2xl:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3 xl:shrink-0 xl:py-2.5 2xl:gap-4">
-          <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-5 w-auto object-contain min-[380px]:h-6 min-[420px]:h-7 sm:h-9 xl:h-8 2xl:h-10" />
-          <span className="h-8 w-px shrink-0 bg-slate-300 sm:h-10" aria-hidden />
           <Logo />
         </div>
         <nav className="ml-auto hidden items-stretch xl:flex" aria-label="Main">
           {nav.map((n) => (
             <div key={n.label} className="group relative flex items-center">
-              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex h-full min-h-[4.5rem] items-center gap-1 whitespace-nowrap px-2 text-[14px] font-medium transition-colors hover:text-accent 2xl:px-4 2xl:text-[15px]", (path === n.href || (n.href !== "/" && path.startsWith(n.href))) ? "text-accent" : "text-slate-800")}>
+              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex h-full min-h-[4.5rem] items-center gap-1 whitespace-nowrap px-2 text-[14px] font-medium transition-colors hover:text-accent 2xl:px-4 2xl:text-[15px]", (path === n.href || (n.href !== "/" && path.startsWith(n.href)) || !!n.children?.some((c) => path.startsWith(c.href))) ? "text-accent" : "text-slate-800")}>
                 {n.label}{n.children && <ChevronDown size={14} className="transition group-hover:rotate-180" aria-hidden />}
               </Link>
               {n.children && (
@@ -90,15 +88,13 @@ export function SiteHeader() {
           <button className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" aria-label="Close menu" onClick={() => setOpen(false)} />
           <nav aria-label="Mobile" className="drawer-in absolute inset-y-0 left-0 flex w-[92vw] max-w-sm flex-col overflow-y-auto overscroll-contain bg-[#f1f3f2] shadow-2xl">
             <div className="flex items-center gap-2 py-4 pl-4 pr-3">
-              <Image src={asset("/img/logos/sriher.png")} alt="Sri Ramachandra Institute of Higher Education and Research" width={150} height={48} className="h-[18px] w-auto object-contain" />
-              <span className="h-8 w-px shrink-0 bg-slate-300" aria-hidden />
               <Image src={asset("/img/logo-c.png")} alt="" width={48} height={48} className="h-9 w-9 shrink-0 rounded-full bg-white shadow" />
               <span className="whitespace-nowrap text-[10px] font-bold leading-[1.3] text-brand">Sri Ramachandra<br />Innovation Incubation<br />Foundation</span>
               <button onClick={() => setOpen(false)} aria-label="Close menu" className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent text-white"><X size={18} aria-hidden /></button>
             </div>
             <ul className="border-t border-dashed border-slate-300">
               {nav.map((n) => {
-                const on = path === n.href || (n.href !== "/" && path.startsWith(n.href));
+                const on = path === n.href || (n.href !== "/" && path.startsWith(n.href)) || !!n.children?.some((c) => path.startsWith(c.href));
                 return (
                   <li key={n.label} className="border-b border-dashed border-slate-300">
                     <div className="flex items-center">
@@ -162,13 +158,54 @@ export function SocialBadges({ dark }: { dark?: boolean }) {
 const FOOT: [string, [string, string][]][] = [
   ["About", [["About SRIIF", "/about"], ["Our team", "/about/team"], ["Board & advisors", "/about/board"], ["Partners", "/services/partners"], ["Portfolio startups", "/startups"], ["FAQs", "/faq"]]],
   ["Programs", [["Pre-Incubation", "/incubation#pre-incubation"], ["Incubation", "/incubation#incubation"], ["Facilities", "/facilities"], ["Funding support", "/incubation#funding"], ["Government schemes", "/schemes"], ["Apply for Incubation", "/incubation#apply"]]],
-  ["Get involved", [["Events & Media", "/events"], ["Join Us", "/join"], ["Contact Us", "/contact"], ["Portal login", "/login"]]],
+  ["Get involved", [["Events & Calendar", "/events"], ["Media & Gallery", "/media"], ["Join Us", "/join"], ["Contact Us", "/contact"], ["Portal login", "/login"]]],
 ];
+
+const HASHTAGS = ["#InnovateAtSRIIF", "#HealthTechIndia", "#ResearchToVenture"] as const;
+
+/** Inline footer typewriter cycling 3 SRIIF hashtags with a blinking cursor. */
+function FooterHashtags() {
+  const [state, setState] = useState<{ idx: number; len: number; phase: "in" | "hold" | "out" }>({
+    idx: 0,
+    len: HASHTAGS[0].length,
+    phase: "hold",
+  });
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const delay = state.phase === "hold" ? 1600 : state.phase === "in" ? 75 : 42;
+    const t = setTimeout(() => {
+      setState((s) => {
+        const w = HASHTAGS[s.idx];
+        if (s.phase === "hold") return { ...s, phase: "out" };
+        if (s.phase === "out") {
+          if (s.len > 0) return { ...s, len: s.len - 1 };
+          return { idx: (s.idx + 1) % HASHTAGS.length, len: 0, phase: "in" };
+        }
+        if (s.len < w.length) return { ...s, len: s.len + 1 };
+        return { ...s, phase: "hold" };
+      });
+    }, delay);
+    return () => clearTimeout(t);
+  }, [state]);
+
+  const text = HASHTAGS[state.idx].slice(0, state.len);
+
+  return (
+    <span className="inline-flex min-h-10 items-center justify-center sm:min-h-12 md:min-h-14">
+      <span className="sr-only">{HASHTAGS.join(" · ")}</span>
+      <span className="display inline-flex items-center whitespace-nowrap text-2xl italic tracking-wide text-white sm:text-3xl md:text-4xl lg:text-5xl" aria-hidden="true">
+        <span>{text || "\u200B"}</span>
+        <span className="ml-1 inline-block h-[0.95em] w-[2.5px] bg-white animate-pulse md:ml-1.5 md:w-[3px]" />
+      </span>
+    </span>
+  );
+}
 
 export function SiteFooter() {
   return (
     <footer className="bg-brand-dark text-white/80">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-6 pt-12 md:grid-cols-2 md:gap-10 md:pb-8 md:pt-14 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           <Logo light />
           <p className="mt-4 max-w-sm text-sm">{brand.address}</p>
@@ -184,6 +221,9 @@ export function SiteFooter() {
             {items.map(([l, href]) => <Link key={href} href={href} className="block py-1.5 text-sm hover:text-white">{l}</Link>)}
           </div>
         ))}
+      </div>
+      <div className="mx-auto flex max-w-7xl justify-center px-4 pb-6 pt-1 md:pb-8 md:pt-2">
+        <FooterHashtags />
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/60">

@@ -19,10 +19,11 @@ export function Gallery({ flush }: { flush?: boolean }) {
   const [open, setOpen] = useState<GalleryItem | null>(null);
   const real = db.cms.gallery.filter((g) => !SAMPLE.includes(g.id));
   const items = [...real].sort((a, b) => b.date.localeCompare(a.date)).filter((g) => cat === "All" || g.category === cat);
+  const cats = (["All", ...GALLERY_CATS] as const).filter((c) => c === "All" || real.some((g) => g.category === c));
   return (
     <Container className={flush ? "pt-0" : undefined}>
       <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Gallery categories">
-        {(["All", ...GALLERY_CATS] as const).map((c) => (
+        {cats.map((c) => (
           <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)} className={cx("min-h-10 rounded-full px-4 text-sm font-medium", cat === c ? "bg-brand-dark text-white" : "bg-surface text-slate-700 hover:text-brand-dark")}>
             {c}<span className="ml-1.5 tabular-nums opacity-70">{c === "All" ? real.length : real.filter((g) => g.category === c).length}</span>
           </button>

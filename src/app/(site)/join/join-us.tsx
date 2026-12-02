@@ -10,7 +10,7 @@ import { asset } from "@/lib/site";
 import { JOIN_ROLES } from "@/lib/seed";
 
 /** Photo per role. */
-const ROLE_ART = ["/img/stock/join-mentor.webp", "/img/stock/join-investor.webp"];
+const ROLE_ART = ["/img/sriher/event-08.webp", "/img/investor-india.jpg"];
 
 export function JoinUs() {
   const role = useSearchParams().get("role") ?? undefined;

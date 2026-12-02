@@ -11,7 +11,7 @@ import { nowStamp } from "./store-utils";
 import { isInter } from "./gst";
 import type { Billing, DB, Invoice, Role, Startup, User } from "./types";
 
-const KEY = "sriif-demo-v3"; // bump when the data shape changes
+const KEY = "sriif-demo-v6"; // bump when the data shape or seed media changes
 const SESSION = "sriif-session-v1";
 /** NEXT_PUBLIC_API=1: data comes from the Postgres-backed API instead of browser storage. */
 export const API = process.env.NEXT_PUBLIC_API === "1";
