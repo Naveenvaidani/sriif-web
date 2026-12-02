@@ -13,7 +13,7 @@ export const metadata = { title: "Programs" };
 export default function Incubation() {
   return (
     <>
-      <PageHero eyebrow="Programs & cohorts" title="Two ways to incubate with SRIIF" sub="Pre-Incubation (3 months) and Incubation (6 months). Each has clear eligibility, deliverables and a review at the end." img="/img/stock/fund-hero.webp" />
+      <PageHero eyebrow="Programs & cohorts" title="Two ways to incubate with SRIIF" sub="Pre-Incubation (3 months) and Incubation (6 months). Each has clear eligibility, deliverables and a review at the end." img="/img/sriher/lab-01.webp" />
       {programs.map((p, i) => (
         <section key={p.slug} id={p.slug === "pre-incubation" ? "pre-incubation" : "incubation"} className={`scroll-mt-32 py-16 ${i % 2 ? "bg-[#f4f7fc]" : ""}`}>
           <Container className="grid items-start gap-10 py-0 lg:grid-cols-2">

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { PageFaq } from "@/components/page-faq";
-import { AboutBlock, CtaBlock, ImpactBlock, PartnersBlock, TeamBlock } from "@/components/sections";
+import { AboutBlock, CtaBlock, ImpactBlock, TeamBlock } from "@/components/sections";
 import { Container, PageHero, SectionHead } from "@/components/site-chrome";
 import { LinkButton } from "@/components/ui";
 import { about, focusSectors, links } from "@/lib/site";
@@ -35,7 +35,6 @@ export default function About() {
       </Container>
       <ImpactBlock />
       <TeamBlock />
-      <PartnersBlock />
       <PageFaq page="about" theme="violet" />
       <CtaBlock title="Build your venture where research meets the hospital" sub="Join founders working beside clinicians, labs and mentors on the SRIHER campus." label2="Meet the team" href2="/about/team" />
     </>
