@@ -15,7 +15,7 @@ model User {
   name        String
   email       String   @unique
   phone       String   @default("")
-  role        String // admin | startup | mentor (mentors have no login)
+  role        String // admin | accountant | startup | mentor (mentors have no login)
   designation String   @default("")
   expertise   String?
   active      Boolean  @default(true)
@@ -60,9 +60,19 @@ model Startup {
   holdings       Json     @default("[]")
   shareClasses   String   @default("")
   capTableFile   String?
+  capTableFileId String?
   annual         Json     @default("[]")
   meetings       Json     @default("[]")
   memberRequests Json     @default("[]")
+  compliance     Json?
+  pending        Json?
+  pitch          Json?
+  milestones     Json?
+  seatRequests   Json?
+  custom         Json?
+  autopay        Json?
+  charges        Json?
+  seatLog        Json?
   position       Int      @default(0)
 
   users    User[]
@@ -86,6 +96,10 @@ model Document {
   uploadedOn String
   expiry     String?
   financial  Boolean @default(false)
+  fileId     String?
+  status     String?
+  note       String?
+  verifiedBy String?
   data       String? // file content (data URL) when uploaded
   position   Int     @default(0)
 
@@ -103,6 +117,7 @@ model Funding {
   date      String
   round     String
   proof     String?
+  proofId   String?
   position  Int     @default(0)
 
   @@index([startupId])
@@ -137,6 +152,7 @@ model Report {
   support      String
   submittedOn  String
   submittedBy  String
+  custom       Json?
   position     Int     @default(0)
 
   @@index([startupId])
@@ -176,6 +192,12 @@ model Invoice {
   paidOn    String?
   receiptNo String?
   utr       String?
+  pos        String? // place of supply (state code), fixed when raised
+  buyerGstin String?
+  month      String? // monthly dues: YYYY-MM billed
+  billDate   String? // tax invoice date (payment date for monthly dues)
+  gateway    Json?   // online payment: { orderId, status, utr, at, deliveries }
+  reminders  Json?   // automatic reminders sent: [{ stage, on }]
   position  Int     @default(0)
 
   @@index([startupId])
@@ -193,23 +215,43 @@ model Ticket {
   status    String
   created   String
   messages  Json
+  assignee  String?
+  meta      Json?
+  feedback  Json?
+  custom    Json?
   position  Int     @default(0)
 
   @@index([startupId])
 }
 
 model Message {
-  id        String  @id
-  startupId String
-  startup   Startup @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  id        String   @id
+  startupId String?
+  startup   Startup? @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  channelId String?
   by        String
   role      String
   text      String
   at        String
   read      Boolean @default(false)
+  extra     Json?
   position  Int     @default(0)
 
   @@index([startupId])
+  @@index([channelId])
+}
+
+model Channel {
+  id        String  @id
+  name      String
+  desc      String  @default("")
+  kind      String  @default("group")
+  members   Json
+  createdBy String
+  createdAt String
+  pinned    Json
+  archived  Boolean @default(false)
+  position  Int     @default(0)
 }
 
 model JoinRequest {
@@ -224,6 +266,7 @@ model JoinRequest {
   receivedOn  String
   status      String
   note        String
+  custom      Json?
   position    Int    @default(0)
 }
 
@@ -270,4 +313,42 @@ model Inquiry {
 model Setting {
   key   String @id
   value Json
+}
+
+/** Uploaded document bytes live on disk (UPLOAD_DIR/files/<id>); this row says who may read them. */
+model StoredFile {
+  id        String  @id
+  startupId String? // null = SRIIF's own file (admins only)
+  name      String
+  mime      String
+  size      Int
+  by        String
+  at        DateTime @default(now())
+
+  @@index([startupId])
+}
+
+// Forms & events. The full definition / registration lives in `data`; key fields are columns for lookups.
+model Form {
+  id        String @id
+  slug      String @unique
+  status    String @default("Draft")
+  data      Json
+  createdAt String
+  updatedAt String
+  views     Int    @default(0)
+  starts    Int    @default(0)
+}
+
+model Registration {
+  id     String @id
+  formId String
+  email  String
+  status String
+  code   String @unique
+  data   Json
+  at     String
+
+  @@index([formId])
+  @@index([email])
 }

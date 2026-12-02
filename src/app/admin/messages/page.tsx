@@ -1,13 +1,8 @@
 "use client";
 
-import { MessageConsole } from "@/components/messages";
-import { PageTitle } from "@/components/ui";
+import { ChatApp } from "@/components/chat/chat-app";
 
+/** Full-screen chat console: every startup's direct thread, all groups, group management and broadcasts. */
 export default function Page() {
-  return (
-    <>
-      <PageTitle title="Messages" sub="Message individual startups or broadcast an announcement to all of them." />
-      <MessageConsole />
-    </>
-  );
+  return <ChatApp mode="admin" />;
 }

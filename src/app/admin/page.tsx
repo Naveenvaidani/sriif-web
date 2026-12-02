@@ -1,12 +1,14 @@
 "use client";
 
+import { listsOf } from "@/lib/lists";
+import { WidgetBoard } from "@/components/widget-board";
+import { bookable, seatTypes } from "@/lib/facilities";
 import { ChartPie, ChevronLeft, ChevronRight, Download, Pause, Play, Printer, RotateCcw, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AreaChart, BarList, Ring } from "@/components/charts";
 import { Badge, Button, Card, cx, Field, PageTitle, Table } from "@/components/ui";
 import { downloadCsv } from "@/lib/export";
-import { DOC_TYPES, SECTORS } from "@/lib/seed";
 import { fmtDate, inr, totalsFor, upcomingEvents, useStore } from "@/lib/store";
 import type { Startup } from "@/lib/types";
 
@@ -61,7 +63,7 @@ function Sel({ label, value, options, onChange }: { label: string; value: string
 }
 
 export default function AdminHome() {
-  const { db, day } = useStore();
+  const { db, day, user } = useStore();
   const [f, setF] = useState<Filters>(NONE);
   const set = (k: keyof Filters) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const periods = useMemo(() => Array.from(new Set(db.startups.flatMap((s) => s.reports.map((r) => r.period)))).sort((a, b) => qKey(a).localeCompare(qKey(b))), [db.startups]);
@@ -87,7 +89,7 @@ export default function AdminHome() {
   const funds = list.flatMap((s) => s.funding.map((x) => ({ s, x })));
   const fundTotal = funds.reduce((a, { x }) => a + x.amount, 0);
   const fundByType = Object.entries(funds.reduce<Record<string, number>>((a, { x }) => ({ ...a, [x.type]: (a[x.type] ?? 0) + x.amount }), {})).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
-  const program = (["Pre-Incubation", "Incubation"] as const).map((p) => ({ label: p, value: list.filter((s) => s.program === p).length }));
+  const program = listsOf(db.cms).programs.map((x) => x.name).map((p) => ({ label: p, value: list.filter((s) => s.program === p).length }));
   const sector = Object.entries(list.flatMap((s) => s.sectors).reduce<Record<string, number>>((a, x) => ({ ...a, [x]: (a[x] ?? 0) + 1 }), {})).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
   const invs = list.flatMap((s) => s.invoices.filter((i) => i.status !== "Cancelled").map((i) => ({ s, i, t: totalsFor(db.cms.billing, s, i).total })));
   const billed = invs.reduce((a, x) => a + x.t, 0);
@@ -96,11 +98,17 @@ export default function AdminHome() {
   const tickets = db.tickets.filter((t) => ids.has(t.startupId));
   const ticketCat = Object.entries(tickets.reduce<Record<string, number>>((a, t) => ({ ...a, [t.category]: (a[t.category] ?? 0) + 1 }), {})).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
   const bookings = list.flatMap((s) => s.bookings.filter((b) => b.status === "Approved"));
-  const facilityUse = db.facilities.map((x) => ({ label: x, value: bookings.filter((b) => b.facility === x).length })).filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
+  const facilityUse = bookable(db.cms).map((f) => f.name).map((x) => ({ label: x, value: bookings.filter((b) => b.facility === x).length })).filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
   const activeEvents = upcomingEvents(db.cms.events, day).length;
-  const missingDocs = list.filter((s) => DOC_TYPES.some((t) => t.mandatory && !s.docs.some((d) => d.type === t.type)));
-  const noReport = usedPeriods.length ? list.filter((s) => s.status === "Active" && !s.reports.some((r) => r.period === usedPeriods.at(-1))) : [];
-  const openT = tickets.filter((t) => t.status === "Open" || t.status === "In progress");
+  const seatCap = seatTypes(db.cms).reduce((a, t) => a + t.capacity, 0);
+  const seatsUsed = db.startups.filter((s) => s.status === "Active" || s.status === "Onboarded").reduce((a, s) => a + s.seat.count, 0);
+  const allMs = list.flatMap((s) => s.milestones ?? []);
+  const verifyQueue = db.startups.map((s) => ({ s, n: s.docs.filter((d) => d.status === "Pending").length + (s.pending ?? []).length + s.memberRequests.filter((r) => r.status === "Pending").length
+    + db.users.filter((u) => u.startupId === s.id).flatMap((u) => u.kyc ?? []).filter((k) => k.status === "Pending").length })).filter((x) => x.n > 0);
+  const L = listsOf(db.cms);
+  const missingDocs = list.filter((s) => L.docs.some((t) => t.mandatory && !s.docs.some((d) => d.type === t.name)));
+  const noReport = usedPeriods.length ? list.filter((s) => (s.status === "Active" || s.status === "Onboarded") && !s.reports.some((r) => r.period === usedPeriods.at(-1))) : [];
+  const openT = tickets.filter((t) => t.status === "Open" || t.status === "Assigned" || t.status === "In progress");
   const newReq = db.requests.filter((r) => r.status === "New" || r.status === "In review");
   const pendingBookings = list.flatMap((s) => s.bookings.filter((b) => b.status === "Pending"));
 
@@ -109,12 +117,19 @@ export default function AdminHome() {
     { label: "Funding raised", value: short(fundTotal), note: `${funds.length} grants and rounds`, href: "/admin/startups" },
     { label: "Active startups", value: String(byStatus("Active")), note: `${list.length} in view`, href: "/admin/startups" },
     { label: "Collection rate", value: billed ? `${Math.round((collected / billed) * 100)}%` : "—", note: `${inr(collected)} of ${inr(billed)}`, href: "/admin/billing" },
-    { label: "Open tickets", value: String(openT.length), note: "Open or in progress", href: "/admin/tickets" },
+    { label: "Overdue", value: inr(overdue.reduce((a, x) => a + x.t, 0)), note: `${overdue.length} invoice(s) past due`, href: "/admin/billing" },
+    { label: "Seat occupancy", value: seatCap ? `${Math.round((seatsUsed / seatCap) * 100)}%` : "—", note: `${seatsUsed} of ${seatCap} seats`, href: "/admin/bookings" },
+    { label: "Milestones done", value: allMs.length ? `${Math.round((allMs.filter((m) => m.status === "Completed").length / allMs.length) * 100)}%` : "—", note: `${allMs.filter((m) => m.status !== "Completed" && m.target < day).length} overdue of ${allMs.length}`, href: "/admin/startups" },
+    { label: "Open tickets", value: String(openT.length), note: "Open, assigned or in progress", href: "/admin/tickets" },
     { label: "Upcoming events", value: String(activeEvents), note: "From the website calendar", href: "/admin/cms" },
     { label: "Join requests", value: String(newReq.length), note: "New or in review", href: "/admin/requests" },
   ];
 
   const stamp = day || "export";
+  const exportTickets = () => downloadCsv(`sriif-tickets-${stamp}`, ["Ticket", "Startup", "Category", "Subject", "Priority", "Status", "Assigned to", "Raised", "Raised by", "Messages", "Rating"],
+    tickets.map((t) => [t.no, db.startups.find((x) => x.id === t.startupId)?.name, t.category, t.subject, t.priority, t.status, t.assignee ?? "", t.created, t.raisedBy, t.messages.length, t.feedback?.rating ?? ""]));
+  const exportMilestones = () => downloadCsv(`sriif-milestones-${stamp}`, ["Startup", "Milestone", "Target", "Status", "Updated", "Evidence"],
+    list.flatMap((s) => (s.milestones ?? []).map((m) => [s.name, m.title, m.target, m.status, m.updatedOn ?? "", s.docs.find((d) => d.id === m.evidence)?.name ?? ""])));
   const exportStartups = () => downloadCsv(`sriif-startups-${stamp}`,
     ["Startup", "Program", "Cohort", "Sectors", "Stage", "Status", "TRL", "Onboarded", "Latest revenue (INR)", "Users", "Partnerships", "Funding raised (INR)", "Billed (INR)", "Paid (INR)", "Open tickets"],
     list.map((s) => {
@@ -137,10 +152,10 @@ export default function AdminHome() {
 
       <Card className="no-print mt-6" title="Filters" action={filtered && <Button size="sm" variant="ghost" onClick={() => setF(NONE)}><RotateCcw size={16} aria-hidden />Clear</Button>}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <Sel label="Program" value={f.program} options={["Pre-Incubation", "Incubation"]} onChange={set("program")} />
+          <Sel label="Program" value={f.program} options={listsOf(db.cms).programs.map((x) => x.name)} onChange={set("program")} />
           <Sel label="Cohort" value={f.cohort} options={cohorts} onChange={set("cohort")} />
-          <Sel label="Sector" value={f.sector} options={SECTORS} onChange={set("sector")} />
-          <Sel label="Status" value={f.status} options={["Active", "Graduated", "Exited"]} onChange={set("status")} />
+          <Sel label="Sector" value={f.sector} options={L.sectors.map((x) => x.name)} onChange={set("sector")} />
+          <Sel label="Status" value={f.status} options={["Onboarded", "Active", "Graduated", "Exited"]} onChange={set("status")} />
           <Field label="From quarter"><select className="field" value={f.from} onChange={(e) => set("from")(e.target.value)}><option value="">First</option>{periods.map((p) => <option key={p}>{p}</option>)}</select></Field>
           <Field label="To quarter"><select className="field" value={f.to} onChange={(e) => set("to")(e.target.value)}><option value="">Latest</option>{periods.map((p) => <option key={p}>{p}</option>)}</select></Field>
         </div>
@@ -150,6 +165,8 @@ export default function AdminHome() {
           <Button size="sm" variant="outline" onClick={exportReviews}><Download size={16} aria-hidden />Progress reviews</Button>
           <Button size="sm" variant="outline" onClick={exportFunding}><Download size={16} aria-hidden />Funding</Button>
           <Button size="sm" variant="outline" onClick={exportInvoices}><Download size={16} aria-hidden />Invoices</Button>
+          <Button size="sm" variant="outline" onClick={exportMilestones}><Download size={16} aria-hidden />Milestones</Button>
+          <Button size="sm" variant="outline" onClick={exportTickets}><Download size={16} aria-hidden />Tickets</Button>
           <Button size="sm" variant="ghost" onClick={() => window.print()}><Printer size={16} aria-hidden />Print / PDF</Button>
         </div>
       </Card>
@@ -160,41 +177,28 @@ export default function AdminHome() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card title="Cumulative revenue" className="lg:col-span-2"><AreaChart points={revenue} format={short} label="Cumulative revenue" /></Card>
-        <Card title="Survival & graduation">
-          <div className="grid gap-5">
-            <Ring value={((byStatus("Active") + byStatus("Graduated")) / total) * 100} label="Survival rate" sub={`${byStatus("Active") + byStatus("Graduated")} of ${list.length} operating`} />
-            <Ring value={(byStatus("Graduated") / total) * 100} label="Graduation rate" sub={`${byStatus("Graduated")} graduated · ${byStatus("Exited")} exited`} />
-          </div>
-        </Card>
-        <Card title="Revenue per quarter"><BarList data={quarterly.map((q) => ({ ...q, note: short(q.value) }))} /></Card>
-        <Card title="Program distribution"><BarList data={program} /></Card>
-        <Card title="Sectors"><BarList data={sector} /></Card>
-        <Card title="Funding by type"><BarList data={fundByType.map((x) => ({ ...x, note: short(x.value) }))} tone="bg-accent" /></Card>
-        <Card title="Billing">
-          <Ring value={billed ? (collected / billed) * 100 : 0} label="Collected" sub={`${inr(collected)} of ${inr(billed)} billed`} />
-          <p className="mt-4 text-sm text-slate-600">{overdue.length} overdue invoice(s) · {inr(overdue.reduce((a, x) => a + x.t, 0))}</p>
-        </Card>
-        <Card title="Tickets by category"><BarList data={ticketCat} /></Card>
-        <Card title="Facility use (approved bookings)" className="lg:col-span-3"><BarList data={facilityUse} /></Card>
-      </div>
-
-      <h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wider text-slate-500">Needs attention</h2>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Open tickets" action={<Link className="inline-flex min-h-10 items-center text-sm text-brand underline" href="/admin/tickets">All tickets</Link>}>
-          <Table head={["Ticket", "Startup", "Status"]} rows={openT.map((t) => [<span key="t">{t.no}<br /><span className="text-xs text-slate-500">{t.subject}</span></span>, db.startups.find((s) => s.id === t.startupId)?.name, <Badge key="b">{t.status}</Badge>])} empty="No open tickets." />
-        </Card>
-        <Card title="Overdue invoices" action={<Link className="inline-flex min-h-10 items-center text-sm text-brand underline" href="/admin/billing">Billing</Link>}>
-          <Table head={["Startup", "Invoice", "Due", "Amount"]} rows={overdue.map(({ s, i, t }) => [s.name, i.no, fmtDate(i.due), inr(t)])} empty="Nothing overdue." />
-        </Card>
-        <Card title={`Missing ${usedPeriods.at(-1) ?? ""} progress review`}>
-          <Table head={["Startup", "Program"]} rows={noReport.map((s) => [<Link key="l" className="text-brand underline" href={`/admin/startups/view?id=${s.id}`}>{s.name}</Link>, s.program])} empty="All submitted." />
-        </Card>
-        <Card title="Missing mandatory documents">
-          <Table head={["Startup", "Missing"]} rows={missingDocs.map((s) => [<Link key="l" className="text-brand underline" href={`/admin/startups/view?id=${s.id}&tab=documents`}>{s.name}</Link>, DOC_TYPES.filter((t) => t.mandatory && !s.docs.some((d) => d.type === t.type)).length + " docs"])} empty="All complete." />
-        </Card>
-      </div>
+      <WidgetBoard storageKey={`sriif:dash:${user?.id ?? "admin"}`} widgets={[
+        { id: "revenue", title: "Cumulative revenue", size: 2, node: <AreaChart points={revenue} format={short} label="Cumulative revenue" /> },
+        { id: "survival", title: "Survival & graduation", node: <div className="grid gap-5"><Ring value={((byStatus("Active") + byStatus("Graduated")) / total) * 100} label="Survival rate" sub={`${byStatus("Active") + byStatus("Graduated")} of ${list.length} operating`} /><Ring value={(byStatus("Graduated") / total) * 100} label="Graduation rate" sub={`${byStatus("Graduated")} graduated · ${byStatus("Exited")} exited`} /></div> },
+        { id: "verify", title: "Waiting for verification", node: <Table head={["Startup", "Waiting"]} rows={verifyQueue.map(({ s, n }) => [<Link key="l" className="text-brand underline" href="/admin/verification">{s.name}</Link>, `${n} item(s)`])} empty="Nothing to verify." />, action: <Link className="inline-flex min-h-10 items-center text-sm text-brand underline" href="/admin/verification">Open</Link> },
+        { id: "quarterly", title: "Revenue per quarter", node: <BarList data={quarterly.map((q) => ({ ...q, note: short(q.value) }))} /> },
+        { id: "program", title: "Program distribution", node: <BarList data={program} /> },
+        { id: "sectors", title: "Sectors", node: <BarList data={sector} /> },
+        { id: "fundtype", title: "Funding by type", node: <BarList data={fundByType.map((x) => ({ ...x, note: short(x.value) }))} tone="bg-accent" /> },
+        { id: "billing", title: "Billing", node: <><Ring value={billed ? (collected / billed) * 100 : 0} label="Collected" sub={`${inr(collected)} of ${inr(billed)} billed`} /><p className="mt-4 text-sm text-slate-600">{overdue.length} overdue invoice(s) · {inr(overdue.reduce((a, x) => a + x.t, 0))}</p></> },
+        { id: "seats", title: "Seat occupancy", node: <BarList data={seatTypes(db.cms).map((t) => ({ label: `${t.name} (${t.capacity})`, value: db.startups.filter((s) => (s.status === "Active" || s.status === "Onboarded") && s.seat.type === t.name).reduce((a, s) => a + s.seat.count, 0) }))} /> },
+        { id: "milestones", title: "Milestones", node: <BarList data={["Completed", "In progress", "Not started"].map((st) => ({ label: st, value: allMs.filter((m) => m.status === st).length })).concat([{ label: "Overdue", value: allMs.filter((m) => m.status !== "Completed" && m.target < day).length }])} /> },
+        { id: "ticketcat", title: "Tickets by category", node: <BarList data={ticketCat} /> },
+        { id: "facility", title: "Facility use (approved bookings)", size: 3, node: <BarList data={facilityUse} /> },
+        { id: "open", title: "Open tickets", size: 2, action: <Link className="inline-flex min-h-10 items-center text-sm text-brand underline" href="/admin/tickets">All tickets</Link>,
+          node: <Table head={["Ticket", "Startup", "Assigned", "Status"]} rows={openT.map((t) => [<span key="t">{t.no}<br /><span className="text-xs text-slate-500">{t.subject}</span></span>, db.startups.find((s) => s.id === t.startupId)?.name, t.assignee || "—", <Badge key="b">{t.status}</Badge>])} empty="No open tickets." /> },
+        { id: "overdue", title: "Overdue invoices", action: <Link className="inline-flex min-h-10 items-center text-sm text-brand underline" href="/admin/billing">Billing</Link>,
+          node: <Table head={["Startup", "Invoice", "Due", "Amount"]} rows={overdue.map(({ s, i, t }) => [s.name, i.no, fmtDate(i.due), inr(t)])} empty="Nothing overdue." /> },
+        { id: "noreport", title: `Missing ${usedPeriods.at(-1) ?? ""} progress review`,
+          node: <Table head={["Startup", "Program"]} rows={noReport.map((s) => [<Link key="l" className="text-brand underline" href={`/admin/startups/view?id=${s.id}`}>{s.name}</Link>, s.program])} empty="All submitted." /> },
+        { id: "missingdocs", title: "Missing mandatory documents", size: 2,
+          node: <Table head={["Startup", "Missing"]} rows={missingDocs.map((s) => [<Link key="l" className="text-brand underline" href={`/admin/startups/view?id=${s.id}&tab=documents`}>{s.name}</Link>, L.docs.filter((t) => t.mandatory && !s.docs.some((d) => d.type === t.name)).length + " docs"])} empty="All complete." /> },
+      ]} />
       <p className="mt-6 text-sm text-slate-500">{pendingBookings.length} booking(s) and {newReq.length} join request(s) waiting. <Link className="text-brand underline" href="/admin/bookings">Facilities</Link> · <Link className="text-brand underline" href="/admin/requests">Requests</Link></p>
     </>
   );

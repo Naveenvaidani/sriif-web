@@ -48,6 +48,13 @@ export function sameOrigin(req: Request) {
   try { return new URL(o).host === req.headers.get("host"); } catch { return false; }
 }
 
+/** File uploads are multipart, so they cannot use the JSON check: require an Origin header from this host. */
+export function sameOriginUpload(req: Request) {
+  const o = req.headers.get("origin");
+  if (!o) return false;
+  try { return new URL(o).host === req.headers.get("host"); } catch { return false; }
+}
+
 // Rate limit per client IP: shared in Redis across server instances; in-process fallback without Redis.
 const hits = new Map<string, number[]>();
 export async function rateLimited(req: Request, bucket: string, max: number, windowMs: number) {

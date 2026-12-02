@@ -33,8 +33,16 @@ export function fyOf(iso: string) {
   return `${String(start).slice(2)}-${String(start + 1).slice(2)}`;
 }
 
-/** Next consecutive number in the FY series, e.g. SRIIF/26-27/0007 (GST rule 46: unique, consecutive, ≤16 chars). */
+/**
+ * Next consecutive invoice reference (GST rule 46: unique, consecutive, ≤16 chars).
+ * Simple (default): SRIIF-1, SRIIF-2… one running series. FY: SRIIF/26-27/0007, restarting each April.
+ */
 export function nextInvoiceNo(db: Pick<DB, "startups">, b: Billing, issued: string, taken: string[] = []) {
+  if ((b.numbering ?? "Simple") === "Simple") {
+    const head = `${b.prefix}-`;
+    const used = [...db.startups.flatMap((s) => s.invoices.map((i) => i.no)), ...taken].filter((n) => n.startsWith(head) && /^\d+$/.test(n.slice(head.length)));
+    return head + (used.reduce((a, n) => Math.max(a, Number(n.slice(head.length))), 0) + 1);
+  }
   const head = `${b.prefix}/${fyOf(issued)}/`;
   const used = [...db.startups.flatMap((s) => s.invoices.map((i) => i.no)), ...taken].filter((n) => n.startsWith(head));
   const max = used.reduce((a, n) => Math.max(a, Number(n.slice(head.length)) || 0), 0);
@@ -61,4 +69,30 @@ export function amountInWords(amount: number) {
   if (n) parts.push(upTo999(n));
   const words = parts.join(" ") || "Zero";
   return `Rupees ${words}${paise ? ` and ${upTo999(paise)} Paise` : ""} Only`;
+}
+
+/** Intra-state supply (Tamil Nadu): GST split equally into CGST and SGST. */
+/**
+ * GST totals. Each line carries its own GST % (default `defaultPct`); a flat discount is spread over lines by value.
+ * Same state as SRIIF → CGST + SGST (half each); other state → IGST. Tax is rounded per rate, in whole rupees.
+ */
+export function invoiceTotals(lines: { amount: number; gst?: number }[], defaultPct = 18, discount = 0, inter = false) {
+  const gross = lines.reduce((a, l) => a + l.amount, 0);
+  const sub = Math.max(0, gross - (discount || 0));
+  const k = gross ? sub / gross : 0;
+  const groups = new Map<number, number>();
+  for (const l of lines) { const r = l.gst ?? defaultPct; groups.set(r, (groups.get(r) ?? 0) + l.amount * k); }
+  const byRate = [...groups].sort((a, b) => a[0] - b[0]).map(([rate, taxable]) => {
+    const half = Math.round((taxable * rate) / 200);
+    const igst = Math.round((taxable * rate) / 100);
+    return { rate, taxable: Math.round(taxable), cgst: inter ? 0 : half, sgst: inter ? 0 : half, igst: inter ? igst : 0 };
+  });
+  const cgst = byRate.reduce((a, r) => a + r.cgst, 0), sgst = cgst, igst = byRate.reduce((a, r) => a + r.igst, 0);
+  const gst = cgst + sgst + igst;
+  return { gross, discount: gross - sub, sub, cgst, sgst, igst, gst, total: sub + gst, inter, byRate };
+}
+
+/** Totals for a saved invoice using SRIIF's GST settings and the invoice's place of supply. */
+export function totalsFor(b: Billing, s: Pick<Startup, "gstin">, i: Pick<Invoice, "lines" | "discount" | "pos">) {
+  return invoiceTotals(i.lines, b.defaultGst, i.discount, isInter(b, s, i));
 }

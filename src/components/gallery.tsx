@@ -14,12 +14,14 @@ export const GALLERY_CATS: GalleryCategory[] = ["Demo days", "Workshops", "MoU s
 const SAMPLE = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"];
 
 export function Gallery({ flush }: { flush?: boolean }) {
-  const { db } = useStore();
+  const { db, day } = useStore();
   const [cat, setCat] = useState<GalleryCategory | "All">("All");
   const [open, setOpen] = useState<GalleryItem | null>(null);
   const real = db.cms.gallery.filter((g) => !SAMPLE.includes(g.id));
   const items = [...real].sort((a, b) => b.date.localeCompare(a.date)).filter((g) => cat === "All" || g.category === cat);
-  const cats = (["All", ...GALLERY_CATS] as const).filter((c) => c === "All" || real.some((g) => g.category === c));
+  // Hide empty categories only once live data is in (day is "" while the page is being prerendered/hydrated),
+  // so the server HTML and the first browser render match.
+  const cats = (["All", ...GALLERY_CATS] as const).filter((c) => c === "All" || !day || real.some((g) => g.category === c));
   return (
     <Container className={flush ? "pt-0" : undefined}>
       <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Gallery categories">

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { FocusAreasBlock, FocusTechBlock } from "@/components/focus";
 import { PageFaq } from "@/components/page-faq";
 import { AboutBlock, CtaBlock, ImpactBlock, TeamBlock } from "@/components/sections";
 import { Container, PageHero, SectionHead } from "@/components/site-chrome";
@@ -14,8 +15,10 @@ export default function About() {
         <LinkButton href={links.aboutSriic} external variant="accent">About SRIIC on sriramachandra.edu</LinkButton>
       </PageHero>
       <AboutBlock />
+      <FocusTechBlock />
+      <FocusAreasBlock />
       <Container className="pt-0">
-        <SectionHead label="Focus sectors" title="Where we help most" sub="Four sectors, matched to the hospital, labs and faculties on campus." />
+        <SectionHead label="Focus sectors" title="Four sectors in detail" />
         <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {focusSectors.map((f, i) => (
             <article key={f.title} className={`rv-up group overflow-hidden rounded-3xl ${["bg-lilac", "bg-mint", "bg-peach", "bg-sky"][i]}`}>

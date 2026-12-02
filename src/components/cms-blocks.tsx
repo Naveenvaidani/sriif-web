@@ -139,19 +139,22 @@ export function TestimonialsBlock() {
   const [kind, setKind] = useState<"All" | "Founder" | "Partner">("All");
   const [i, setI] = useState(0);
   // ts1–ts4 were invented sample quotes; never show them even if an old database still holds them.
-  const list = db.cms.testimonials.filter((t) => !SAMPLE_TESTIMONIALS.includes(t.id) && (kind === "All" || t.kind === kind));
-  if (list.length === 0) return null;
+  const all = db.cms.testimonials.filter((t) => !SAMPLE_TESTIMONIALS.includes(t.id));
+  if (all.length === 0) return null;
+  const kinds = (["All", "Founder", "Partner"] as const).filter((k) => k === "All" || all.some((t) => t.kind === k));
+  const picked = kind === "All" ? all : all.filter((t) => t.kind === kind);
+  const list = picked.length ? picked : all;
   const cur = list[i % list.length];
   const go = (d: number) => setI((i + d + list.length) % list.length);
   return (
     <Container>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHead label="Testimonials" title="Don't take our" mark="word" after="for it" />
-        <div className="mb-12 flex gap-1 rounded-full bg-surface p-1" role="group" aria-label="Filter testimonials">
-          {(["All", "Founder", "Partner"] as const).map((k) => (
+        <SectionHead id="testimonials" label="Testimonials" title="Don't take our" mark="word" after="for it" />
+        {kinds.length > 2 && <div className="mb-12 flex gap-1 rounded-full bg-surface p-1" role="group" aria-label="Filter testimonials">
+          {kinds.map((k) => (
             <button key={k} onClick={() => { setKind(k); setI(0); }} aria-pressed={kind === k} className={cx("min-h-10 rounded-full px-4 text-sm font-medium", kind === k ? "bg-brand-dark text-white" : "text-slate-600 hover:text-brand-dark")}>{k === "All" ? "All" : k + "s"}</button>
           ))}
-        </div>
+        </div>}
       </div>
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <figure className="relative flex flex-col rounded-2xl bg-brand-dark p-8 text-white md:p-10" aria-live="polite">
@@ -223,7 +226,7 @@ export function EventsBlock() {
   const recent = db.cms.events.filter((e) => eventWhen(e, day) !== "Upcoming").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   return (
     <Container>
-      <SectionHead label="What's happening at SRIIF" title="Events &" mark="calendar" sub="Workshops, clinics, demo days and investor connects." />
+      <SectionHead id="events" label="What's happening at SRIIF" title="Events &" mark="calendar" sub="Workshops, clinics, demo days and investor connects." />
       <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
         <div className="grid content-start gap-3 sm:grid-cols-2">
           {up.map((e) => <EventCard key={e.id} e={e} />)}

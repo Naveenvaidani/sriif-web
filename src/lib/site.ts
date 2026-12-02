@@ -139,15 +139,6 @@ export const journey = [
   { title: "Build", tag: "Incubate", desc: "Use seats, labs and mentors; report progress in the portal." },
 ];
 
-export const facilities = [
-  { title: "Co-working Space", tag: "Co-working", desc: "Desks, cabins and cubicles with internet access.", img: `${BASE}/img/cowork1.webp` },
-  { title: "Instrument Facility", tag: "Wet lab", desc: "RT-PCR, -80 °C freezers and tools.", img: `${BASE}/img/lab.webp` },
-  { title: "Board Room", tag: "Meetings", desc: "Bookable rooms with video-conferencing.", img: `${BASE}/img/cowork.webp` },
-  { title: "Hospital access", tag: "On request", desc: "1200-bed tertiary hospital; shared analytical instruments billed by usage.", img: `${BASE}/img/hospital.webp` },
-  { title: "Clinical", tag: "Testing lab", desc: "CDSCO-approved clinical trial facility for testing and trials.", img: `${BASE}/img/clinical.webp` },
-  { title: "Instrumentation lab", tag: "Shared", desc: "Instrumentation lab and GLP-accredited small animal facility.", img: `${BASE}/img/instrument.webp` },
-];
-
 /** Partners with public evidence of working with SRIIF (Nov 2026). img = real photo, logo = official mark. */
 export const partners: { title: string; tag: string; desc: string; url: string; img: string; logo?: string }[] = [
   { title: "BIRAC BioNEST", tag: "Government · Funding", desc: "SRIIF is a BIRAC BioNEST bio-incubator, Department of Biotechnology, Government of India.", url: "https://birac.nic.in", img: `${BASE}/img/sriher/lab-01.webp`, logo: `${BASE}/img/logos/birac.png` },
@@ -166,13 +157,6 @@ export const partneredServices = [
   { title: "Cloud & software credits", img: `${BASE}/img/sriher/lab-06.webp`, desc: "Cloud credits and discounted tools from partner companies." },
   { title: "Clinical samples & data", img: `${BASE}/img/sriher/lab-02.webp`, desc: "Access to clinical samples and data under institute approvals." },
   { title: "Pharma consultants", img: `${BASE}/img/sriher/lab-03.webp`, desc: "Advice from pharma and medtech industry consultants." },
-];
-
-export const team = [
-  { name: "Dr. Vidya Ramkumar", role: "Faculty Incharge", desc: "Leads the incubation centre.", img: `${BASE}/img/vidya.webp` },
-  { name: "Mr. Ganesh Saravanan", role: "Manager", desc: "Manages the incubation centre.", img: "" },
-  { name: "Mr. S. Venkat", role: "Head – Mentor Network", desc: "Connects startups with domain mentors.", img: "" },
-  { name: "Ms. P. Harish", role: "Community Lead", desc: "Events, founder meetups and outreach.", img: "" },
 ];
 
 /** Focus sectors, from SRIIC's page on sriramachandra.edu (Nov 2026). */

@@ -6,17 +6,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { siInstagram, siX, siYoutube } from "simple-icons";
-import { asset, brand, links, nav } from "@/lib/site";
+import { asset, brand, nav } from "@/lib/site";
+import { sectionText, type TextPart } from "@/lib/section-text";
 import { homeFor, useStore } from "@/lib/store";
 import { cx } from "./ui";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3 xl:shrink-0 xl:gap-2">
-      <Image src={asset("/img/logo-c.png")} alt="" width={64} height={64} className="h-10 w-10 shrink-0 rounded-full bg-white shadow-md ring-2 ring-brand/10 sm:h-14 sm:w-14 xl:h-12 xl:w-12 2xl:h-16 2xl:w-16" priority />
+    <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3 xl:shrink-0 xl:gap-[clamp(8px,0.8vw,14px)]">
+      <Image src={asset("/img/logo-c.png")} alt="" width={64} height={64} className="h-10 w-10 shrink-0 rounded-full bg-white shadow-md ring-2 ring-brand/10 sm:h-14 sm:w-14 xl:size-[clamp(40px,4vw_-_12px,64px)]" priority />
       <span className="min-w-0">
         <span className={cx("block whitespace-nowrap text-[9.5px] font-bold leading-[1.3] min-[420px]:text-[10.5px] sm:hidden", light ? "text-white" : "text-brand")}>Sri Ramachandra<br />Innovation Incubation<br />Foundation</span>
-        <span className={cx("hidden max-w-none text-balance text-[15px] font-bold leading-[1.3] tracking-[-0.01em] sm:block xl:w-[12.75rem] xl:text-[14px] 2xl:w-[15.5rem] 2xl:text-base", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
+        <span className={cx("hidden max-w-none text-balance text-[15px] font-bold leading-[1.3] tracking-[-0.01em] sm:block xl:w-[15.5em] xl:text-[clamp(11.5px,0.75vw_+_2px,16px)]", light ? "text-white" : "text-brand")}>{brand.fullName}</span>
       </span>
     </Link>
   );
@@ -26,7 +27,7 @@ export function Logo({ light }: { light?: boolean }) {
 function StripAuth() {
   const { user, ready } = useStore();
   const href = ready && user ? homeFor(user.role) : "/login";
-  return <Link href={href} className="flex min-h-9 items-center gap-1.5 whitespace-nowrap px-2 text-[14px] font-medium text-slate-700 transition hover:text-accent"><Lock size={14} aria-hidden />{ready && user ? "My portal" : "Login"}</Link>;
+  return <Link href={href} className="flex min-h-9 items-center gap-1.5 whitespace-nowrap px-2 text-[15px] font-medium text-slate-700 transition hover:text-accent xl:text-[clamp(13.5px,0.6vw_+_6px,17px)]"><Lock size={15} aria-hidden />{ready && user ? "My portal" : "Login"}</Link>;
 }
 
 export function SiteHeader() {
@@ -54,14 +55,14 @@ export function SiteHeader() {
   return (
     <header className={cx("sticky top-0 z-40 bg-white transition-shadow", scrolled ? "shadow-md" : "")}>
       <div className="bg-[#f1f3f2]">
-      <div className="mx-auto flex max-w-[90rem] items-stretch justify-between gap-3 px-4 py-2.5 sm:px-6 xl:gap-1 xl:px-3 xl:py-0 2xl:gap-4 2xl:px-4">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3 xl:shrink-0 xl:py-2.5 2xl:gap-4">
+      <div className="mx-auto flex max-w-[90rem] items-stretch justify-between gap-3 px-4 py-2.5 sm:px-6 xl:gap-6 xl:px-8 xl:py-0">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3 xl:flex-1 xl:py-2.5">
           <Logo />
         </div>
-        <nav className="ml-auto hidden items-stretch xl:flex" aria-label="Main">
+        <nav className="hidden shrink-0 items-stretch justify-center xl:flex" aria-label="Main">
           {nav.map((n) => (
             <div key={n.label} className="group relative flex items-center">
-              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex h-full min-h-[4.5rem] items-center gap-1 whitespace-nowrap px-2 text-[14px] font-medium transition-colors hover:text-accent 2xl:px-4 2xl:text-[15px]", (path === n.href || (n.href !== "/" && path.startsWith(n.href)) || !!n.children?.some((c) => path.startsWith(c.href))) ? "text-accent" : "text-slate-800")}>
+              <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex h-full min-h-[4.5rem] items-center gap-1 whitespace-nowrap px-2 font-medium transition-colors hover:text-accent xl:px-[clamp(6px,1vw_-_7px,14px)] xl:text-[clamp(13.5px,0.6vw_+_6px,17px)]", (path === n.href || (n.href !== "/" && path.startsWith(n.href)) || !!n.children?.some((c) => path.startsWith(c.href))) ? "text-accent" : "text-slate-800")}>
                 {n.label}{n.children && <ChevronDown size={14} className="transition group-hover:rotate-180" aria-hidden />}
               </Link>
               {n.children && (
@@ -74,9 +75,9 @@ export function SiteHeader() {
             </div>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 pl-3 xl:flex">
+        <div className="hidden items-center justify-end gap-3 xl:flex xl:flex-1">
           <StripAuth />
-          <Link href="/incubation#apply" className="group flex items-center gap-2 whitespace-nowrap rounded-full bg-accent py-1 pl-4 pr-1 text-[13px] font-semibold text-white transition hover:brightness-95">
+          <Link href="/incubation#apply" className="group flex items-center gap-2 whitespace-nowrap rounded-full bg-accent py-1 pl-4 pr-1 text-[14px] font-semibold text-white xl:text-[clamp(13px,0.4vw_+_8px,15px)] transition hover:brightness-95">
             Apply<span className="grid size-7 place-items-center rounded-full bg-white text-accent"><ArrowRight size={14} aria-hidden /></span>
           </Link>
         </div>
@@ -228,7 +229,7 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/60">
           <span>© {brand.fullName}</span>
-          <a href={links.aboutSriic} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">SRIHER – About SRIIC</a>
+          <Link href="/about" className="inline-flex min-h-10 items-center hover:text-white">SRIHER – About SRIIC</Link>
         </div>
       </div>
     </footer>
@@ -258,7 +259,10 @@ export function PageHero({ eyebrow, title, sub, img, children }: { eyebrow?: str
 }
 
 /** Editorial section heading: Anton title with an optional amber-marked word. */
-export function SectionHead({ label, title, mark, after, sub, center }: { label: string; title: string; mark?: string; after?: string; sub?: string; center?: boolean }) {
+export function SectionHead({ id, center, ...d }: { id?: string; label: string; title: string; mark?: string; after?: string; sub?: string; center?: boolean }) {
+  const { db } = useStore();
+  const t = (p: TextPart) => (id ? sectionText(db.cms, id, p, d[p]) : d[p]);
+  const label = t("label") ?? "", title = t("title") ?? "", mark = t("mark"), after = t("after"), sub = t("sub");
   return (
     <div className={cx("mb-12", center && "text-center")}>
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand"><span className="h-0.5 w-6 bg-accent" aria-hidden />{label}</p>

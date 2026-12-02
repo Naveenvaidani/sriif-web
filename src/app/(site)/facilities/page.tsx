@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { PageFaq } from "@/components/page-faq";
-import { CtaBlock, EquipmentBlock, FacilitiesBlock, ServicesBlock } from "@/components/sections";
+import { CtaBlock, EquipmentBlock, FacilitiesBlock, SeatList, ServicesBlock } from "@/components/sections";
 import { Container, PageHero, SectionHead } from "@/components/site-chrome";
 import { SectionTabs } from "@/components/section-tabs";
 import { LinkButton } from "@/components/ui";
@@ -15,12 +15,6 @@ const TABS = [
   ["equipment", "Equipment"],
   ["services", "Partnered services"],
 ] as const;
-
-const seats = [
-  ["Hot desk", "Any free desk, day access"],
-  ["Dedicated desk", "Your own desk, 24x7 access"],
-  ["Cabin", "Private cabin for 4–6 people"],
-];
 
 const support = [
   { title: "Instrumentation lab", tag: "Shared", desc: "Shared analytical instruments, billed by usage.", img: "/img/sriher/lab-04.webp" },
@@ -49,10 +43,8 @@ export default function Facilities() {
           </div>
           <div>
             <SectionHead label="Co-working" title="Co-working on the SRIHER campus" sub="Desks, cabins and bookable meeting rooms with internet and video-conferencing." />
-            <div className="grid gap-3">
-              {seats.map(([t, d]) => <div key={t} className="rv-up rounded-2xl bg-white p-4 shadow-sm"><p className="font-semibold text-brand-dark">{t}</p><p className="text-sm text-slate-600">{d}</p></div>)}
-            </div>
-            <p className="mt-3 text-xs text-slate-500">Seats are billed monthly with 18% GST. Rates are shared during onboarding.</p>
+            <SeatList />
+            <p className="mt-3 text-xs text-slate-500">Seats are billed with 18% GST. Rates are shared during onboarding.</p>
           </div>
         </Container>
       </section>

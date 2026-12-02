@@ -1,10 +1,13 @@
 "use client";
 
+import { listsOf } from "@/lib/lists";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button, Card, Field, PageTitle } from "@/components/ui";
-import { SECTORS } from "@/lib/seed";
-import { today, uid, useStore } from "@/lib/store";
+import { CustomFields } from "@/components/custom-fields";
+import { fieldsFor } from "@/lib/custom";
+import { allows, byName, seatTypes } from "@/lib/facilities";
+import { inr, today, uid, useStore } from "@/lib/store";
 import type { Startup } from "@/lib/types";
 
 type Member = { name: string; designation: string; email: string; phone: string };
@@ -25,12 +28,21 @@ function Onboard({ reqId }: { reqId: string | null }) {
   const req = db.requests.find((r) => r.id === reqId);
 
   const [s, setS] = useState({
-    name: req?.startupName ?? "", oneLiner: (req?.idea ?? "").replace(/^\[(Pre-Incubation|Incubation)\]\s*/, ""), program: (req?.idea.startsWith("[Pre-Incubation]") ? "Pre-Incubation" : "Incubation") as Startup["program"], cohort: "Cohort 2027-A",
+    name: req?.startupName ?? "", oneLiner: (req?.idea ?? "").replace(/^\[[^\]]+\]\s*/, ""), program: listsOf(db.cms).programs.find((p) => req?.idea.startsWith(`[${p.name}]`))?.name ?? listsOf(db.cms).programs.at(-1)?.name ?? "", cohort: listsOf(db.cms).cohort,
     stage: (["Idea", "MVP", "Revenue", "Scaling"].includes(req?.stage ?? "") ? req!.stage : "Idea") as Startup["stage"], sectors: [] as string[], email: req?.email ?? "", phone: req?.phone ?? "",
-    seatType: "Dedicated desk", seatCount: 1, seatRate: 3000, equityTaken: false, mentorIds: [] as string[],
+    seatType: seatTypes(db.cms)[0]?.name ?? "", seatCount: 1, equityTaken: false, mentorIds: [] as string[],
   });
   const [team, setTeam] = useState<Member[]>([{ name: req?.name ?? "", designation: "Founder", email: req?.email ?? "", phone: req?.phone ?? "" }]);
   const [err, setErr] = useState("");
+  // Answers given on the Apply form carry over to Startup fields with the same label (no retyping).
+  const [custom, setCustom] = useState<Record<string, unknown>>(() => {
+    const out: Record<string, unknown> = {};
+    for (const sf of fieldsFor(db.cms, "Startup")) {
+      const rf = fieldsFor(db.cms, "Onboarding request").find((x) => x.label.trim().toLowerCase() === sf.label.trim().toLowerCase());
+      if (rf && req?.custom?.[rf.id] !== undefined) out[sf.id] = req.custom[rf.id];
+    }
+    return out;
+  });
   const mentors = db.users.filter((u) => u.role === "mentor" && u.active);
 
   const submit = () => {
@@ -45,9 +57,9 @@ function Onboard({ reqId }: { reqId: string | null }) {
     const id = uid();
     update((d) => {
       d.startups.push({
-        id, name: s.name.trim(), logo: "", trl: 1, sectors: s.sectors, stage: s.stage, program: s.program, cohort: s.cohort, onboardedOn: today(),
-        website: "", linkedin: "", regAddress: "", commAddress: "", email: s.email, phone: s.phone, oneLiner: s.oneLiner, status: "Active",
-        mentorIds: s.mentorIds, seat: { type: s.seatType, count: Number(s.seatCount), rate: Number(s.seatRate) }, equityTaken: s.equityTaken,
+        id, name: s.name.trim(), logo: "", trl: 1, sectors: s.sectors, stage: s.stage, program: s.program, cohort: s.cohort, onboardedOn: today(), milestones: [], seatRequests: [], custom,
+        website: "", linkedin: "", regAddress: "", commAddress: "", email: s.email, phone: s.phone, oneLiner: s.oneLiner, status: "Onboarded",
+        mentorIds: s.mentorIds, seat: { type: s.seatType, count: Number(s.seatCount), rate: byName(db.cms, s.seatType)?.rate ?? 0 }, equityTaken: s.equityTaken,
         docs: [], founders: team.filter((m) => /founder/i.test(m.designation)).map((m) => ({ name: m.name, designation: m.designation, equity: 0, din: "" })),
         holdings: [], shareClasses: "", funding: [], awards: [], reports: [], annual: [], meetings: [], bookings: [], invoices: [], gstin: "", memberRequests: [],
       });
@@ -66,21 +78,22 @@ function Onboard({ reqId }: { reqId: string | null }) {
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Startup name"><input className="field" value={s.name} onChange={(e) => setS({ ...s, name: e.target.value })} /></Field>
             <Field label="One-liner"><input className="field" value={s.oneLiner} onChange={(e) => setS({ ...s, oneLiner: e.target.value })} /></Field>
-            <Field label="Program"><select className="field" value={s.program} onChange={(e) => setS({ ...s, program: e.target.value as Startup["program"] })}>{["Pre-Incubation", "Incubation"].map((x) => <option key={x}>{x}</option>)}</select></Field>
+            <Field label="Program"><select className="field" value={s.program} onChange={(e) => setS({ ...s, program: e.target.value as Startup["program"] })}>{listsOf(db.cms).programs.map((x) => <option key={x.id}>{x.name}</option>)}</select></Field>
             <Field label="Cohort"><input className="field" value={s.cohort} onChange={(e) => setS({ ...s, cohort: e.target.value })} /></Field>
             <Field label="Stage"><select className="field" value={s.stage} onChange={(e) => setS({ ...s, stage: e.target.value as Startup["stage"] })}>{["Idea", "MVP", "Revenue", "Scaling"].map((x) => <option key={x}>{x}</option>)}</select></Field>
             <Field label="Startup email"><input className="field" type="email" value={s.email} onChange={(e) => setS({ ...s, email: e.target.value })} /></Field>
             <div className="md:col-span-2">
               <p className="mb-1 text-sm font-medium text-slate-700">Sectors</p>
-              <div className="flex flex-wrap gap-2">{SECTORS.map((t) => { const on = s.sectors.includes(t); return <button type="button" key={t} onClick={() => setS({ ...s, sectors: on ? s.sectors.filter((x) => x !== t) : [...s.sectors, t] })} className={`inline-flex min-h-10 items-center rounded-full px-3 py-1 text-xs ring-1 ${on ? "bg-brand text-white ring-brand" : "ring-slate-300"}`}>{t}</button>; })}</div>
+              <div className="flex flex-wrap gap-2">{listsOf(db.cms).sectors.map((x) => x.name).map((t) => { const on = s.sectors.includes(t); return <button type="button" key={t} onClick={() => setS({ ...s, sectors: on ? s.sectors.filter((x) => x !== t) : [...s.sectors, t] })} className={`inline-flex min-h-10 items-center rounded-full px-3 py-1 text-xs ring-1 ${on ? "bg-brand text-white ring-brand" : "ring-slate-300"}`}>{t}</button>; })}</div>
             </div>
           </div>
         </Card>
+        {fieldsFor(db.cms, "Startup").length > 0 && <Card title="More details"><CustomFields entity="Startup" values={custom} onChange={setCustom} who="admin" /></Card>}
         <Card title="2. Seat & terms">
           <div className="grid gap-4 md:grid-cols-4">
-            <Field label="Seat type"><select className="field" value={s.seatType} onChange={(e) => setS({ ...s, seatType: e.target.value })}>{["Hot desk", "Dedicated desk", "Cabin"].map((x) => <option key={x}>{x}</option>)}</select></Field>
+            <Field label="Seat type" hint="Types and rates from Facilities → Spaces & rates"><select className="field" value={s.seatType} onChange={(e) => setS({ ...s, seatType: e.target.value })}>{seatTypes(db.cms).filter((x) => allows(x, s.program)).map((x) => <option key={x.id} value={x.name}>{x.name} · {inr(x.rate)}/seat/month</option>)}</select></Field>
             <Field label="Seats"><input className="field" type="number" min={1} value={s.seatCount} onChange={(e) => setS({ ...s, seatCount: Number(e.target.value) })} /></Field>
-            <Field label="Rate per seat / month (₹)"><input className="field" type="number" min={0} value={s.seatRate} onChange={(e) => setS({ ...s, seatRate: Number(e.target.value) })} /></Field>
+            <p className="self-end pb-3 text-sm text-slate-600">Monthly rent: <b>{inr((byName(db.cms, s.seatType)?.rate ?? 0) * s.seatCount)}</b> + GST</p>
             <label className="flex items-center gap-2 pt-6 text-sm"><input type="checkbox" checked={s.equityTaken} onChange={(e) => setS({ ...s, equityTaken: e.target.checked })} /> SRIIF takes equity</label>
           </div>
         </Card>

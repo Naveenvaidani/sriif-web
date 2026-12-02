@@ -210,3 +210,6 @@ label:has(input[type="file"]) {
 .theme-portal .btn-shine { background-color: #1b60b1; }
 .theme-portal .bg-brand-dark .text-accent { color: #9cc3f2; }
 .theme-portal .bg-accent.text-brand-dark { color: #fff; }
+
+/* Focus areas: red pulse travels down each timeline line. */
+@keyframes focus-drop { from { transform: translateY(-100%); } to { transform: translateY(200%); } }

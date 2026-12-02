@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { WhatsOnPopup } from "@/components/whats-on";
 import { ImpactNetwork } from "@/components/impact-network";
-import { AboutBlock, CtaBlock, EventsBlock, FacilitiesBlock, FaqBlock, Hero, JoinBlock, ProgramsBlock, StartupsBlock, TeamBlock, TrustStrip, WhyBlock } from "@/components/sections";
+import { AboutBlock, CtaBlock, EventsBlock, FacilitiesBlock, FaqBlock, Hero, JoinBlock, ProgramsBlock, StartupsBlock, TeamBlock, TestimonialsBlock, TrustStrip, WhyBlock } from "@/components/sections";
 
 /** Each home section sits on its own colour so no two neighbours look alike. */
 const Band = ({ bg, children }: { bg: string; children: ReactNode }) => <div className={bg}>{children}</div>;
@@ -19,6 +19,7 @@ export default function Home() {
       <Band bg="bg-white"><JoinBlock /></Band>
       <Band bg="bg-[#fdf3f3]"><EventsBlock /></Band>
       <Band bg="bg-white"><StartupsBlock limit={6} /></Band>
+      <Band bg="bg-[#fdf3f3]"><TestimonialsBlock /></Band>
       <Band bg="bg-[#f4f7fc]"><FacilitiesBlock /></Band>
       <Band bg="bg-white"><TeamBlock /></Band>
       <Band bg="bg-[#f4f7fc]"><FaqBlock preview /></Band>

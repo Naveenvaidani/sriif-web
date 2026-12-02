@@ -1,42 +1,50 @@
 "use client";
 
+import { listsOf, mandatoryKyc } from "@/lib/lists";
+import { completeness } from "@/lib/profile";
 import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, ChartColumn, Coins, FileWarning, LifeBuoy, Megaphone, MessagesSquare, Receipt, ShieldAlert, Upload } from "lucide-react";
 import { kycStatus } from "@/components/team-section";
 import Link from "next/link";
 import { Badge, Card, PageTitle, Progress, Stat } from "@/components/ui";
-import { DOC_TYPES } from "@/lib/seed";
-import { daysUntil, fmtDate, inr, totalsFor, useStartup, useStore } from "@/lib/store";
+import { daysUntil, fmtDate, inr, today, totalsFor, useStartup, useStore } from "@/lib/store";
+import { paidSoFar, statusOf } from "@/lib/billing";
+import { DuesBanner } from "@/components/startup-billing";
 
 export default function Dashboard() {
   const { db, user } = useStore();
   const s = useStartup();
   if (!s || !user) return null;
 
-  const missing = DOC_TYPES.filter((t) => t.mandatory && !s.docs.some((d) => d.type === t.type));
+  const missing = listsOf(db.cms).docs.filter((t) => t.mandatory && !s.docs.some((d) => d.type === t.name)).map((t) => ({ type: t.name }));
   const expiring = s.docs.filter((d) => d.expiry && daysUntil(d.expiry) < 45);
-  const due = s.invoices.filter((i) => i.status === "Due" && !i.utr);
-  const dueAmt = due.reduce((a, i) => a + totalsFor(db.cms.billing, s, i).total, 0);
+  const due = s.invoices.filter((i) => i.status === "Due" && statusOf(i, today()) !== "Verifying");
+  const dueAmt = due.reduce((a, i) => a + totalsFor(db.cms.billing, s, i).total - paidSoFar(i), 0);
   const lastReport = s.reports.at(-1);
   const unread = db.messages.filter((m) => m.startupId === s.id && m.role === "admin" && !m.read).length;
-  const pendingKyc = db.users.filter((u) => u.startupId === s.id && kycStatus(u.kyc) !== "Verified");
-  const openTickets = db.tickets.filter((t) => t.startupId === s.id && (t.status === "Open" || t.status === "In progress"));
+  const pendingKyc = db.users.filter((u) => u.startupId === s.id && kycStatus(u.kyc, mandatoryKyc(db.cms)) !== "Verified");
+  const openTickets = db.tickets.filter((t) => t.startupId === s.id && (t.status === "Open" || t.status === "Assigned" || t.status === "In progress"));
   const funding = s.funding.filter((f) => f.currency === "INR").reduce((a, f) => a + f.amount, 0);
 
-  // Profile completeness: profile fields + mandatory documents + at least one progress report.
-  const checks = [s.website, s.regAddress, s.commAddress, s.email, s.phone, s.oneLiner, s.logo, s.sectors.length > 0, ...DOC_TYPES.filter((t) => t.mandatory).map((t) => s.docs.some((d) => d.type === t.type)), s.reports.length > 0];
-  const complete = (checks.filter(Boolean).length / checks.length) * 100;
+  // Same rules as the admin view (src/lib/profile.ts).
+  const comp = completeness(s, db.users.filter((u) => u.startupId === s.id && u.active), db.cms);
+  const complete = comp.pct;
+  const docsMissing = new Set(missing.map((m) => m.type));
+  const msDue = (s.milestones ?? []).filter((m) => m.status !== "Completed").sort((a, b) => a.target.localeCompare(b.target));
 
   const todo = [
     ...missing.map((m) => ({ icon: Upload, text: `Upload ${m.type}`, href: "/portal/documents", tone: "text-red-600" })),
     ...expiring.map((d) => ({ icon: FileWarning, text: `Renew ${d.type} – expires ${fmtDate(d.expiry)}`, href: "/portal/documents", tone: "text-amber-600" })),
-    ...pendingKyc.filter((u) => kycStatus(u.kyc) === "Missing" || kycStatus(u.kyc) === "Rejected").map((u) => ({ icon: ShieldAlert, text: `Upload KYC documents for ${u.name}`, href: "/portal/team", tone: "text-red-600" })),
-    ...due.map((i) => ({ icon: Receipt, text: `Pay invoice ${i.no} (${inr(totalsFor(db.cms.billing, s, i).total)})`, href: "/portal/invoices", tone: "text-amber-600" })),
+    ...pendingKyc.filter((u) => kycStatus(u.kyc, mandatoryKyc(db.cms)) === "Missing" || kycStatus(u.kyc, mandatoryKyc(db.cms)) === "Rejected").map((u) => ({ icon: ShieldAlert, text: `Upload KYC documents for ${u.name}`, href: "/portal/team", tone: "text-red-600" })),
+    ...comp.missing.filter((m) => !docsMissing.has(m) && m !== "Team KYC").map((m) => ({ icon: Upload, text: `Add ${m.toLowerCase()} to your profile`, href: "/portal/profile", tone: "text-slate-500" })),
+    ...msDue.slice(0, 3).map((m) => ({ icon: CalendarClock, text: `Milestone: ${m.title} (target ${fmtDate(m.target)})`, href: "/portal/progress", tone: m.target < today() ? "text-red-600" : "text-brand" })),
+    ...due.map((i) => ({ icon: Receipt, text: `Pay ${i.title || i.period} (${inr(totalsFor(db.cms.billing, s, i).total - paidSoFar(i))})${statusOf(i, today()) === "Overdue" ? ", overdue" : ""}`, href: "/portal/invoices", tone: statusOf(i, today()) === "Overdue" ? "text-red-600" : "text-amber-600" })),
   ];
 
   return (
     <>
       <PageTitle title={`Welcome, ${user.name.split(" ")[0]}`} sub={`${s.name} · ${s.cohort} · onboarded ${fmtDate(s.onboardedOn)}`} action={<Link href="/portal/tickets" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark"><LifeBuoy size={18} aria-hidden />Raise a ticket</Link>} />
 
+      <div className="mb-6"><DuesBanner s={s} compact /></div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={ChartColumn} label="Stage · TRL" value={`${s.stage} · ${s.trl}`} />
         <Stat icon={Coins} label="Funding raised" value={inr(funding)} tone="green" />
@@ -82,14 +90,14 @@ export default function Dashboard() {
               {db.notices.map((n) => (
                 <li key={n.id} className="flex gap-3 rounded-xl bg-surface p-4">
                   <Megaphone size={20} className="mt-0.5 shrink-0 text-brand" aria-hidden />
-                  <div className="text-sm"><p className="font-semibold text-slate-900">{n.title}</p><p className="text-slate-600">{n.body}</p><p className="mt-1 text-xs text-slate-500">{fmtDate(n.date)}</p></div>
+                  <div className="text-sm"><p className="font-semibold text-slate-900">{n.title}</p><p className="text-slate-600">{n.body.split(/(\/e\?s=[\w-]+|https:\/\/\S+)/).map((part, i) => (/^(\/e\?s=|https:\/\/)/.test(part) ? <Link key={i} href={part} className="font-semibold text-brand underline">{part.startsWith("/e") ? "Open / register" : part}</Link> : part))}</p><p className="mt-1 text-xs text-slate-500">{fmtDate(n.date)}</p></div>
                 </li>
               ))}
             </ul>
           )}
         </Card>
       </div>
-      {s.status !== "Active" && <p className="mt-6 flex items-center gap-2 rounded-xl bg-amber-50 p-4 text-sm text-amber-800"><AlertTriangle size={18} aria-hidden />This startup is marked {s.status}. Some actions are limited.</p>}
+      {s.status !== "Active" && s.status !== "Onboarded" && <p className="mt-6 flex items-center gap-2 rounded-xl bg-amber-50 p-4 text-sm text-amber-800"><AlertTriangle size={18} aria-hidden />This startup is marked {s.status}. Some actions are limited.</p>}
     </>
   );
 }

@@ -57,7 +57,7 @@ export default function Insights() {
         <Card title="Technology readiness (TRL)">{(() => { const d = count(S, (s) => `TRL ${s.trl}`).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })); return <Columns labels={d.map((x) => x.label)} series={[{ name: "Startups", values: d.map((x) => x.value) }]} />; })()}</Card>
         <Card title="Onboarded per year">{(() => { const d = count(S, (s) => s.onboardedOn.slice(0, 4)).sort((a, b) => a.label.localeCompare(b.label)); return <Columns labels={d.map((x) => x.label)} series={[{ name: "Startups", values: d.map((x) => x.value) }]} />; })()}</Card>
         <Card title="Cohorts"><BarList data={count(S, (s) => s.cohort)} /></Card>
-        <Card title="Seats in use by type"><Donut data={count(S.filter((s) => s.status === "Active"), (s) => s.seat.type, (s) => s.seat.count)} /></Card>
+        <Card title="Seats in use by type"><Donut data={count(S.filter((s) => s.status === "Active" || s.status === "Onboarded"), (s) => s.seat.type, (s) => s.seat.count)} /></Card>
       </Section>
 
       <Section id="growth" title="Growth">

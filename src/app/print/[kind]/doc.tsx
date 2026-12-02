@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { asset, brand } from "@/lib/site";
-import { amountInWords, placeOfSupply, stateLabel } from "@/lib/gst";
+import { amountInWords, placeOfSupply, STATES, stateLabel } from "@/lib/gst";
+import { buyerPan, docNo } from "@/lib/billing";
 import { fmtDate, inr, today, totalsFor, useStore } from "@/lib/store";
 import type { Startup } from "@/lib/types";
 
@@ -76,6 +77,7 @@ function Doc() {
   const s: Startup | undefined = db.startups.find((x) => x.id === sid);
   if (!s) return <p className="p-10">Startup not found.</p>;
   if (user.role === "mentor" && (!s.mentorIds.includes(user.id) || FINANCIAL.has(kind))) return <p className="p-10">Not allowed for mentors.</p>;
+  if (user.role === "accountant" && kind !== "invoice" && kind !== "receipt") return <p className="p-10">Accounts logins can open invoices and receipts only.</p>;
   const team = db.users.filter((u) => u.startupId === s.id);
 
   switch (kind) {
@@ -126,8 +128,13 @@ function Doc() {
       const buyer = i.buyerGstin ?? s.gstin;
       const rate = (l: { gst?: number }) => l.gst ?? b.defaultGst;
       const tax = t.byRate.filter((r) => r.rate > 0);
+      // Before payment, monthly dues have no tax invoice number: they print as a payment request.
+      const request = kind === "invoice" && !i.no;
+      const title = kind === "receipt" ? "Payment receipt" : request ? "Payment request" : "Tax invoice";
+      const pan = buyerPan(s);
       return (
-        <Sheet title={kind === "invoice" ? "Tax invoice" : "Payment receipt"} sub={kind === "invoice" ? `${i.no} · ${i.title || i.period}` : `${i.receiptNo} · against ${i.no}`}>
+        <Sheet title={title} sub={kind === "invoice" ? `${request ? docNo(i) : i.no} · ${i.title || i.period}` : `${i.receiptNo} · against ${i.no}`}>
+          {request && <p className="mb-4 rounded bg-slate-100 p-3 text-sm">This is a statement of dues, not a tax invoice. The tax invoice is issued when the payment is received.</p>}
           {!b.gstin && <p className="no-print mb-4 rounded bg-amber-50 p-3 text-sm text-amber-900">SRIIF GSTIN is not set. An admin must add it in Billing → Settings before this is a valid tax invoice.</p>}
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div className="rounded border border-slate-200 p-3">
@@ -138,12 +145,18 @@ function Doc() {
             </div>
             <div className="rounded border border-slate-200 p-3">
               <p className="text-xs font-semibold uppercase text-slate-500">Billed to</p>
-              <p className="font-semibold">{s.name}</p><p>{s.regAddress}</p>
-              <p>GSTIN: <b>{buyer || "Unregistered"}</b></p>
-              <p>Place of supply: {stateLabel(pos)}</p>
+              <p className="font-semibold">{s.name}</p><p>{s.regAddress || s.commAddress || "Address: NA"}</p>
+              <p>GSTIN: <b>{buyer || "NA"}</b> · PAN: <b>{pan || "NA"}</b></p>
+              <p>Email: {s.email || "NA"} · Mobile: {s.phone || "NA"}</p>
+              <p>Place of supply: {STATES[pos] ?? "NA"} · State: {STATES[pos] ?? "NA"} · Code: {pos || "NA"}</p>
             </div>
           </div>
-          <KV rows={[["Invoice no.", i.no], ["Invoice date", fmtDate(i.issued)], ["Due date", fmtDate(i.due)], ["Reverse charge", b.reverseCharge ? "Yes" : "No"], ...(kind === "receipt" ? [["Paid on", fmtDate(i.paidOn)], ["Reference (UTR)", i.utr ?? "—"]] as [string, string][] : [])]} />
+          <KV rows={([
+            ...(request ? [["Dues for", i.period], ["Raised on", fmtDate(i.issued)], ["Pay by", fmtDate(i.due)]] as [string, string][]
+              : [["Reference no.", i.no], ["Bill date", fmtDate(i.billDate ?? i.issued)], ...(i.month ? [["Billing month", i.period]] as [string, string][] : [["Due date", fmtDate(i.due)]] as [string, string][])]),
+            ["Reverse charge", b.reverseCharge ? "Yes" : "No"],
+            ...(kind === "receipt" ? [["Paid on", fmtDate(i.paidOn)], ["Mode", i.payments?.at(-1)?.mode ?? (i.utr ? "UPI" : "—")], ["Reference (UTR)", i.payments?.map((p) => p.ref).join(", ") || i.utr || "—"]] as [string, string][] : []),
+          ] as [string, string][])} />
           <table className="mt-6 w-full text-sm"><thead><tr className="border-b-2 text-left"><th className="py-1">#</th><th className="py-1">Description</th><th className="py-1">SAC</th><th className="py-1 text-right">Qty</th><th className="py-1 text-right">Rate</th><th className="py-1 text-right">GST</th><th className="py-1 text-right">Taxable value</th></tr></thead>
             <tbody>
               {i.lines.map((l, k) => <tr key={k} className="border-b"><td className="py-1">{k + 1}</td><td className="py-1">{l.label}</td><td className="py-1">{l.sac ?? "—"}</td><td className="py-1 text-right">{l.qty ?? 1}</td><td className="py-1 text-right">{inr(l.rate ?? l.amount)}</td><td className="py-1 text-right">{rate(l) ? `${rate(l)}%` : "Exempt"}</td><td className="py-1 text-right">{inr(l.amount)}</td></tr>)}
@@ -153,7 +166,7 @@ function Doc() {
                 ? [<tr key={`i${r.rate}`}><td colSpan={6} className="py-1 text-right">IGST @ {r.rate}%</td><td className="py-1 text-right">{inr(r.igst)}</td></tr>]
                 : [<tr key={`c${r.rate}`}><td colSpan={6} className="py-1 text-right">CGST @ {r.rate / 2}%</td><td className="py-1 text-right">{inr(r.cgst)}</td></tr>,
                    <tr key={`s${r.rate}`}><td colSpan={6} className="py-1 text-right">SGST @ {r.rate / 2}%</td><td className="py-1 text-right">{inr(r.sgst)}</td></tr>])}
-              <tr className="font-bold"><td colSpan={6} className="py-1 text-right">{kind === "invoice" ? "Total payable" : "Amount received"}</td><td className="py-1 text-right">{inr(t.total)}</td></tr>
+              <tr className="font-bold"><td colSpan={6} className="py-1 text-right">{kind === "receipt" ? "Amount received" : i.status === "Paid" ? "Total (paid)" : "Total payable"}</td><td className="py-1 text-right">{inr(t.total)}</td></tr>
             </tbody></table>
           <p className="mt-2 text-sm"><b>Amount in words:</b> {amountInWords(t.total)}</p>
           {tax.length > 0 && (
@@ -161,7 +174,8 @@ function Doc() {
               <tbody>{t.byRate.map((r) => <tr key={r.rate} className="border-b"><td className="py-1">{r.rate ? `${r.rate}%` : "Exempt"}</td><td className="py-1 text-right">{inr(r.taxable)}</td>{t.inter ? <td className="py-1 text-right">{inr(r.igst)}</td> : <><td className="py-1 text-right">{inr(r.cgst)}</td><td className="py-1 text-right">{inr(r.sgst)}</td></>}<td className="py-1 text-right">{inr(r.cgst + r.sgst + r.igst)}</td></tr>)}</tbody></table>
           )}
           {i.notes && <p className="mt-3 text-sm"><b>Notes:</b> {i.notes}</p>}
-          {kind === "invoice" && b.bank.account && <p className="mt-3 text-sm"><b>Pay to:</b> {b.bank.name} · A/C {b.bank.account} · IFSC {b.bank.ifsc}{b.bank.branch && ` · ${b.bank.branch}`}{b.bank.upi && ` · UPI ${b.bank.upi}`}</p>}
+          {kind === "invoice" && i.status === "Paid" && <p className="mt-3 text-sm font-semibold text-emerald-700">Paid on {fmtDate(i.paidOn)} · receipt {i.receiptNo}</p>}
+          {kind === "invoice" && i.status !== "Paid" && b.bank.account && <p className="mt-3 text-sm"><b>Pay to:</b> {b.bank.name} · A/C {b.bank.account} · IFSC {b.bank.ifsc}{b.bank.branch && ` · ${b.bank.branch}`}{b.bank.upi && ` · UPI ${b.bank.upi}`}</p>}
           {kind === "invoice" && b.terms && <p className="mt-1 text-xs text-slate-600">{b.terms}</p>}
           {kind === "receipt" && <p className="mt-8 text-center text-lg font-bold text-emerald-700">PAID</p>}
           <div className="mt-12 text-right text-sm">For {b.legalName}<br /><br /><br />Authorised signatory</div>
@@ -189,7 +203,7 @@ function Doc() {
       );
     }
     case "exit":
-      if (s.status === "Active") return <p className="p-10">Available after graduation or exit.</p>;
+      if (s.status === "Active" || s.status === "Onboarded") return <p className="p-10">Available after graduation or exit.</p>;
       return (
         <Sheet title={s.status === "Graduated" ? "Certificate of graduation" : "Exit letter"}>
           <p className="mt-10 text-center text-base">This is to certify that</p>

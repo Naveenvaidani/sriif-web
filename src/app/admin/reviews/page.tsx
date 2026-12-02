@@ -12,7 +12,7 @@ export default function Reviews() {
     <>
       <PageTitle title="Reviews & scorecards" sub="Quarterly report status and yearly review (Team / Product / Market / Execution / Compliance)." />
       <Card title={`Quarterly reports ${year}`}>
-        <Table head={["Startup", ...q, "Last submitted"]} rows={db.startups.filter((s) => s.status === "Active").map((s) => [
+        <Table head={["Startup", ...q, "Last submitted"]} rows={db.startups.filter((s) => s.status === "Active" || s.status === "Onboarded").map((s) => [
           <Link key="l" className="text-brand underline" href={`/admin/startups/view?id=${s.id}&tab=progress`}>{s.name}</Link>,
           ...q.map((p) => s.reports.some((r) => r.period === p) ? <Badge key={p} tone="green">Submitted</Badge> : <Badge key={p} tone="slate">—</Badge>),
           fmtDate(s.reports.at(-1)?.submittedOn),

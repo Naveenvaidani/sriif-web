@@ -4,8 +4,9 @@ import { ArrowRight, BadgeCheck, ExternalLink, Building2, CheckCircle2, FlaskCon
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { about, asset, brand, facilities, journey, partneredServices, programs, team, why } from "@/lib/site";
+import { about, asset, brand, journey, partneredServices, programs, why } from "@/lib/site";
 import { seed } from "@/lib/seed";
+import { seatTypes, spacesOf } from "@/lib/facilities";
 import { useStore } from "@/lib/store";
 import type { Showcase } from "@/lib/types";
 
@@ -49,26 +50,36 @@ export function Hero() {
       }}>
       <div className="aurora mix-blend-screen" aria-hidden><i /><i /><i /></div>
       <div className="relative min-h-[28rem] sm:min-h-[36rem] md:min-h-[42rem]">
-        {slides.map((s, k) => (
+        {slides.map((s, k) => {
+          // Older slides have no styling fields: fall back to the original look.
+          const center = s.align === "Center";
+          const eyebrow = s.eyebrow ?? "SRIIF · SRIHER, Chennai";
+          const b1 = s.ctaLabel && s.ctaHref ? { label: s.ctaLabel, href: s.ctaHref === "/apply" ? "/incubation#apply" : s.ctaHref } : null;
+          const b2 = s.cta2Label === undefined ? { label: "Portal login", href: "/login" } : s.cta2Label && s.cta2Href ? { label: s.cta2Label, href: s.cta2Href } : null;
+          const overlay = { Dark: "bg-gradient-to-r from-[#120c3a]/95 via-brand-dark/70 to-transparent", Brand: "bg-gradient-to-br from-brand-dark/90 via-brand/60 to-accent/40", Light: "bg-gradient-to-r from-white/90 via-white/60 to-transparent", None: "" }[s.overlay ?? "Dark"];
+          const light = s.overlay === "Light";
+          const ext = (h: string) => /^https?:/.test(h);
+          return (
           <div key={s.id} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} inert={k !== cur}
             className={cx("absolute inset-0 transition-opacity duration-700", k === cur ? "opacity-100" : "pointer-events-none opacity-0")}>
             {(s.video ?? seed.cms.slides.find((x) => x.id === s.id)?.video)
               ? <video className="absolute inset-0 -z-10 h-full w-full object-cover" src={s.video ?? seed.cms.slides.find((x) => x.id === s.id)?.video} poster={s.img || undefined} autoPlay muted loop playsInline preload={k <= 1 ? "auto" : "metadata"} aria-hidden />
               : s.img && <Image src={s.img} alt="" fill priority={k === 0} loading={k === 0 ? undefined : "lazy"} sizes="100vw" className={cx("-z-10 object-cover", k === cur && "kenburns")} />}
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#120c3a]/95 via-brand-dark/70 to-transparent" aria-hidden />
-            <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-4 py-14 sm:py-20">
-              <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-white ring-1 ring-white/25 backdrop-blur">
-                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />SRIIF · SRIHER, Chennai
-              </p>
+            {overlay && <div className={cx("absolute inset-0 -z-10", overlay)} aria-hidden />}
+            <div className={cx("mx-auto flex h-full max-w-7xl flex-col justify-center px-4 py-14 sm:py-20", center && "items-center text-center", light && "text-brand-dark")}>
+              {eyebrow && <p className={cx("inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] ring-1 backdrop-blur", light ? "bg-brand-dark/10 text-brand-dark ring-brand-dark/20" : "bg-white/15 text-white ring-white/25")}>
+                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />{eyebrow}
+              </p>}
               {k === 0 ? <h1 className="display mt-5 max-w-3xl text-4xl sm:text-6xl lg:text-7xl">{s.title}</h1> : <h2 className="display mt-5 max-w-3xl text-4xl sm:text-6xl lg:text-7xl">{s.title}</h2>}
-              <p className="mt-4 max-w-xl text-base text-white/85 sm:mt-5 sm:text-lg">{s.sub}</p>
-              <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-                <LinkButton href="/incubation#apply" variant="accent" className="min-h-12 bg-gradient-to-r from-violet to-teal px-6 text-base text-white hover:opacity-90">Apply for incubation</LinkButton>
-                <LinkButton href="/login" variant="outline" className="min-h-12 border-white/40 bg-transparent px-6 text-base text-white hover:bg-white/10">Portal login</LinkButton>
-              </div>
+              {s.sub && <p className={cx("mt-4 max-w-xl text-base sm:mt-5 sm:text-lg", light ? "text-brand-dark/80" : "text-white/85")}>{s.sub}</p>}
+              {(b1 || b2) && <div className={cx("mt-7 flex flex-wrap gap-3 sm:mt-8", center && "justify-center")}>
+                {b1 && <LinkButton href={b1.href} external={ext(b1.href)} variant="accent" className="min-h-12 bg-gradient-to-r from-violet to-teal px-6 text-base text-white hover:opacity-90">{b1.label}</LinkButton>}
+                {b2 && <LinkButton href={b2.href} external={ext(b2.href)} variant="outline" className={cx("min-h-12 bg-transparent px-6 text-base", light ? "border-brand-dark/40 text-brand-dark hover:bg-brand-dark/5" : "border-white/40 text-white hover:bg-white/10")}>{b2.label}</LinkButton>}
+              </div>}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
       {n > 1 && (
         <div className="absolute inset-x-0 bottom-5 mx-auto flex max-w-7xl items-center gap-3 px-4">
@@ -185,7 +196,7 @@ export function WhyBlock() {
   const [mentorsW, money, market, space, talent, compliance] = why;
   return (
     <Container>
-      <SectionHead label="Why SRIIF" title="Built for" mark="founders" sub="Six things every startup asks for. We bring them together on one campus." />
+      <SectionHead id="why" label="Why SRIIF" title="Built for" mark="founders" sub="Six things every startup asks for. We bring them together on one campus." />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {[mentorsW, money, market, space, talent, compliance].map((w, i) => <WhyTile key={w.title} w={w} i={i} />)}
       </div>
@@ -262,14 +273,16 @@ export function JourneyBlock() {
 }
 
 export function FacilitiesBlock({ all }: { all?: boolean }) {
-  const list = all ? facilities : facilities.slice(0, 5);
+  const { db } = useStore();
+  const shown = spacesOf(db.cms).filter((f) => f.show).map((f) => ({ title: f.name, tag: f.tag || f.kind, desc: f.desc, img: f.img || asset("/img/cowork1.webp") }));
+  const list = all ? shown : shown.slice(0, 5);
   return (
     <Container>
-      <SectionHead label="Facilities" title="Spaces built for making things" sub="Co-working, labs, meeting rooms, clinical facilities and shared equipment." />
+      <SectionHead id="facilities" label="Facilities" title="Spaces built for making things" sub="Co-working, labs, meeting rooms, clinical facilities and shared equipment." />
       <div className="grid auto-rows-[15rem] gap-4 md:grid-cols-3">
         {list.map((f, i) => (
           <div key={f.title} className={cx("rv-zoom group relative overflow-hidden rounded-3xl", i === 0 && "md:col-span-2 md:row-span-2")}>
-            <Image src={f.img} alt={f.title} fill className="object-cover transition duration-500 group-hover:scale-105" sizes="(min-width: 768px) 50vw, 100vw" />
+            <Image src={f.img} alt={f.title} fill unoptimized={f.img.startsWith("data:")} className="object-cover transition duration-500 group-hover:scale-105" sizes="(min-width: 768px) 50vw, 100vw" />
             <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/90 to-transparent" />
             <div className="absolute bottom-0 p-5 text-white">
               <span className="rounded-full bg-butter px-2 py-0.5 text-xs font-semibold text-brand-dark">{f.tag}</span>
@@ -288,26 +301,30 @@ const initialsOf = (name: string) => name.replace(/^(Dr\.|Mr\.|Ms\.)\s*/, "").sp
 
 /** Program team: uniform single-colour cards, photo inside a spinning brand ring, staggered reveal. */
 export function TeamBlock() {
+  const { db } = useStore();
+  const team = db.cms.team ?? [];
   return (
     <Container>
-      <SectionHead label="Our team" title="The people behind" mark="SRIIF" sub="The program team that runs SRIIF day to day." />
+      <SectionHead id="team" label="Our team" title="The people behind" mark="SRIIF" sub="The program team that runs SRIIF day to day." />
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {team.map((t, i) => (
-          <article key={t.name} className="rv-up group relative flex flex-col items-center overflow-hidden rounded-[2rem] bg-[#eef4fb] p-7 text-center shadow-sm ring-1 ring-brand/15 transition duration-500 hover:-translate-y-2 hover:shadow-2xl" style={{ animationDelay: `${i * 80}ms` }}>
-            <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/50 blur-2xl transition duration-700 group-hover:scale-150" aria-hidden />
-            <div className="relative h-36 w-36">
-              <span className="absolute inset-0 rounded-full bg-gradient-to-tr from-brand via-[#3d7fd6] to-brand-dark opacity-90 [animation:spin_8s_linear_infinite] motion-reduce:animate-none" aria-hidden />
-              <div className="absolute inset-[5px] overflow-hidden rounded-full bg-white">
-                {t.img
-                  ? <Image src={t.img} alt={t.name} fill sizes="144px" className="object-cover transition duration-700 group-hover:scale-110" />
-                  : <span className="display flex h-full w-full items-center justify-center bg-gradient-to-br from-white to-[#eef2fb] text-5xl text-brand-dark/80" aria-hidden>{initialsOf(t.name)}</span>}
+        {team.map((t, i) => {
+          return (
+            <article key={t.id} className={cx("rv-up group relative flex flex-col items-center overflow-hidden rounded-[2rem] bg-[#eef4fb] p-7 text-center shadow-sm ring-1 ring-brand/15 transition duration-500 hover:-translate-y-2 hover:shadow-2xl")} style={{ animationDelay: `${i * 80}ms` }}>
+              <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/50 blur-2xl transition duration-700 group-hover:scale-150" aria-hidden />
+              <div className="relative h-36 w-36">
+                <span className={"absolute inset-0 rounded-full bg-gradient-to-tr from-brand via-[#3d7fd6] to-brand-dark opacity-90 [animation:spin_8s_linear_infinite] motion-reduce:animate-none"} aria-hidden />
+                <div className="absolute inset-[5px] overflow-hidden rounded-full bg-white">
+                  {t.img
+                    ? <Image src={t.img} alt={t.name} fill sizes="144px" unoptimized={t.img.startsWith("data:")} className="object-cover transition duration-700 group-hover:scale-110" />
+                    : <span className="display flex h-full w-full items-center justify-center bg-gradient-to-br from-white to-[#eef2fb] text-5xl text-brand-dark/80" aria-hidden>{initialsOf(t.name)}</span>}
+                </div>
               </div>
-            </div>
-            <h3 className="mt-5 text-lg font-bold text-brand-dark">{t.name}</h3>
-            <span className="mt-2 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">{t.role}</span>
-            <p className="mt-3 text-sm text-slate-600">{t.desc}</p>
-          </article>
-        ))}
+              <h3 className="mt-5 line-clamp-2 break-words text-lg font-bold text-brand-dark">{t.name}</h3>
+              <span className={"mt-2 max-w-full truncate rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white"}>{t.role}</span>
+              <p className="mt-3 line-clamp-3 break-words text-sm text-slate-600">{t.bio}</p>
+            </article>
+          );
+        })}
       </div>
     </Container>
   );
@@ -318,7 +335,7 @@ export function MentorsBlock() {
   const list = db.users.filter((u) => u.role === "mentor" && u.active);
   return (
     <Container>
-      <SectionHead label="Mentors" title="Learn from people who have done it" sub="Domain experts who review SRIIF startups and guide founders." />
+      <SectionHead id="mentors" label="Mentors" title="Learn from people who have done it" sub="Domain experts who review SRIIF startups and guide founders." />
       {list.length === 0 ? <p className="text-slate-600">The mentor panel is being updated.</p> : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((m) => {
@@ -372,7 +389,7 @@ export function StartupsBlock({ limit }: { limit?: number }) {
     const loop = [...shown, ...shown];
     return (
       <Container>
-        <SectionHead label="Our startups" title="Startups incubated at SRIIF" sub="Click a startup to visit its website." />
+        <SectionHead id="startups" label="Our startups" title="Startups incubated at SRIIF" sub="Click a startup to visit its website." />
         <div className="marquee group relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
           <ul className="marquee-track flex w-max items-stretch gap-5 py-2 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]" style={{ animationDuration: `${Math.max(20, shown.length * 6)}s` }}>
             {loop.map((s, k) => (
@@ -628,7 +645,7 @@ export function EquipmentBlock() {
   return (
     <section id="equipment" className="scroll-mt-32 overflow-hidden bg-gradient-to-br from-[#eef4fb] to-[#f7f9fc] py-16" aria-roledescription="carousel" aria-label="Lab equipment">
       <div className="mx-auto max-w-7xl px-4">
-        <SectionHead label="Equipment" title="Instruments you can" mark="use" sub="Shared instruments for incubated startups. Book through the startup portal." />
+        <SectionHead id="equipment" label="Equipment" title="Instruments you can" mark="use" sub="Shared instruments for incubated startups. Book through the startup portal." />
         <div className="overflow-hidden py-3" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
           onTouchStart={(e) => { touch.current = e.touches[0].clientX; setPaused(true); }}
           onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); setPaused(false); }}>
@@ -662,7 +679,7 @@ export function EquipmentBlock() {
 export function ServicesBlock() {
   return (
     <Container>
-      <SectionHead label="What is included" title="Services through our" mark="partners" sub="Professional help at incubatee rates, arranged by the SRIIF team." />
+      <SectionHead id="services" label="What is included" title="Services through our" mark="partners" sub="Professional help at incubatee rates, arranged by the SRIIF team." />
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {partneredServices.map((x, i) => (
           <article key={x.title} className="rv-up group relative h-80 overflow-hidden rounded-[2rem] shadow-sm" style={{ animationDelay: `${i * 60}ms` }}>
@@ -677,5 +694,16 @@ export function ServicesBlock() {
         ))}
       </div>
     </Container>
+  );
+}
+
+
+/** Seat types from Facilities → Spaces & rates (rates are shared at onboarding, not shown here). */
+export function SeatList() {
+  const { db } = useStore();
+  return (
+    <div className="grid gap-3">
+      {seatTypes(db.cms).map((t) => <div key={t.id} className="rv-up rounded-2xl bg-white p-4 shadow-sm"><p className="font-semibold text-brand-dark">{t.name}</p><p className="text-sm text-slate-600">{t.desc}</p></div>)}
+    </div>
   );
 }

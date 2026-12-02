@@ -8,8 +8,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { seed } from "./seed";
 import { nowStamp } from "./store-utils";
-import { isInter } from "./gst";
-import type { Billing, DB, Invoice, Role, Startup, User } from "./types";
+import type { DB, Role, Startup, User } from "./types";
 
 const KEY = "sriif-demo-v6"; // bump when the data shape or seed media changes
 const SESSION = "sriif-session-v1";
@@ -33,7 +32,13 @@ let loaded = false;
 const listeners = new Set<() => void>();
 
 /** Fill fields that older saved data may lack. */
-const withDefaults = (saved: Partial<DB>): DB => ({ ...seed, ...saved, cms: { ...seed.cms, ...saved.cms } });
+const withDefaults = (saved: Partial<DB>): DB => {
+  const cms = { ...seed.cms, ...saved.cms };
+  if (saved.cms?.billing) cms.billing = { ...seed.cms.billing, ...saved.cms.billing, bank: { ...seed.cms.billing.bank, ...saved.cms.billing.bank } };
+  // Older saved data had fewer impact numbers: add the missing default cards so admins can edit them.
+  if (saved.cms?.kpis) cms.kpis = [...saved.cms.kpis, ...seed.cms.kpis.filter((k) => !saved.cms!.kpis.some((x) => x.id === k.id))];
+  return { ...seed, ...saved, channels: saved.channels ?? seed.channels, cms };
+};
 
 function load() {
   if (loaded || typeof window === "undefined") return;
@@ -183,7 +188,7 @@ export function useStartup(id?: string): Startup | null {
 }
 
 export function homeFor(role: Role) {
-  return role === "admin" ? "/admin" : "/portal";
+  return role === "admin" ? "/admin" : role === "accountant" ? "/accounts" : "/portal";
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -212,31 +217,7 @@ export function fmtDate(iso?: string, withYear = true) {
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}${withYear ? ` ${m[1]}` : ""}`;
 }
 
-/** Intra-state supply (Tamil Nadu): GST split equally into CGST and SGST. */
-/**
- * GST totals. Each line carries its own GST % (default `defaultPct`); a flat discount is spread over lines by value.
- * Same state as SRIIF → CGST + SGST (half each); other state → IGST. Tax is rounded per rate, in whole rupees.
- */
-export function invoiceTotals(lines: { amount: number; gst?: number }[], defaultPct = 18, discount = 0, inter = false) {
-  const gross = lines.reduce((a, l) => a + l.amount, 0);
-  const sub = Math.max(0, gross - (discount || 0));
-  const k = gross ? sub / gross : 0;
-  const groups = new Map<number, number>();
-  for (const l of lines) { const r = l.gst ?? defaultPct; groups.set(r, (groups.get(r) ?? 0) + l.amount * k); }
-  const byRate = [...groups].sort((a, b) => a[0] - b[0]).map(([rate, taxable]) => {
-    const half = Math.round((taxable * rate) / 200);
-    const igst = Math.round((taxable * rate) / 100);
-    return { rate, taxable: Math.round(taxable), cgst: inter ? 0 : half, sgst: inter ? 0 : half, igst: inter ? igst : 0 };
-  });
-  const cgst = byRate.reduce((a, r) => a + r.cgst, 0), sgst = cgst, igst = byRate.reduce((a, r) => a + r.igst, 0);
-  const gst = cgst + sgst + igst;
-  return { gross, discount: gross - sub, sub, cgst, sgst, igst, gst, total: sub + gst, inter, byRate };
-}
-
-/** Totals for a saved invoice using SRIIF's GST settings and the invoice's place of supply. */
-export function totalsFor(b: Billing, s: Pick<Startup, "gstin">, i: Pick<Invoice, "lines" | "discount" | "pos">) {
-  return invoiceTotals(i.lines, b.defaultGst, i.discount, isInter(b, s, i));
-}
+export { invoiceTotals, totalsFor } from "./gst";
 
 /** Events on or after today, soonest first. */
 export function upcomingEvents<T extends { date: string }>(events: T[], day: string) {

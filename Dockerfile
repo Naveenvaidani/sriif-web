@@ -38,6 +38,7 @@ COPY --from=build --chown=node:node /src/.next/standalone ./
 COPY --from=build --chown=node:node /src/.next/static ./.next/static
 COPY --from=build --chown=node:node /src/public ./public
 COPY --from=migrator --chown=node:node /migrator /migrator
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 USER node
 EXPOSE 3000

@@ -1,41 +1,8 @@
 import type { Cms, DB, Startup } from "./types";
+import { SEED_SPACES } from "./facilities";
 import { BASE } from "./site";
 
-export const DOC_TYPES: { type: string; mandatory: boolean; financial: boolean }[] = [
-  { type: "Certificate of Incorporation / Registration", mandatory: true, financial: false },
-  { type: "MOA", mandatory: true, financial: false },
-  { type: "AOA", mandatory: true, financial: false },
-  { type: "PAN", mandatory: false, financial: true },
-  { type: "GST Certificate", mandatory: false, financial: true },
-  { type: "Founder ID proof", mandatory: false, financial: false },
-  { type: "Board resolution / authorization letter", mandatory: false, financial: false },
-  { type: "Startup India / DPIIT certificate", mandatory: true, financial: false },
-  { type: "NDA / Incubation Agreement (signed)", mandatory: true, financial: false },
-  { type: "IP document (patent / trademark)", mandatory: false, financial: false },
-  { type: "Regulatory approval", mandatory: false, financial: false },
-];
-
-export const SECTORS = ["HealthTech", "MedTech", "BioTech", "EdTech", "AgriTech", "CleanTech", "SportsTech", "AssistiveTech", "AI/ML", "Other"];
-
-export const TICKET_CATEGORIES = ["Technical / IT", "Facility maintenance", "Compliance", "Admin query", "Billing", "Legal / IP", "Documents", "Other"];
-
-export const KYC_TYPES = ["Aadhaar / government photo ID", "PAN card", "Passport-size photo", "Address proof"];
-export const MANDATORY_KYC = ["Aadhaar / government photo ID", "PAN card"];
-
-export const SLOTS = ["09:00–10:00", "10:00–12:00", "12:00–14:00", "14:00–17:00", "Full day"];
-
-type Program = Startup["program"];
-const ALL: Program[] = ["Pre-Incubation", "Incubation"];
-/** Which incubation tiers may book each facility. */
-export const FACILITY_RULES: Record<string, Program[]> = {
-  "Co-working Space": ["Pre-Incubation", "Incubation"],
-  "Board Room": ALL,
-  "Meeting Room 2": ALL,
-  "Instrument Facility (wet lab)": ALL,
-  "Clinical testing lab": ["Incubation"],
-  "Instrumentation lab": ALL,
-  "Hospital access (on request)": ["Incubation"],
-};
+// Document types, KYC types, sectors, ticket categories, slots and programs live in src/lib/lists.ts (admin-editable).
 
 export const INQUIRY_TYPES: { type: string; desk: string }[] = [
   { type: "Startup application", desk: "Incubation desk" },
@@ -202,8 +169,12 @@ const cms: Cms = {
   kpis: [
     { id: "k1", label: "Entrepreneurs supported", value: "70+", note: "Since the centre opened" },
     { id: "k2", label: "Raised by our startups", value: "₹20 Cr+", note: "Grants and investment" },
-    { id: "k3", label: "Startups still active", value: "85%", note: "55% have a woman founder" },
-    { id: "k4", label: "Active events", value: "4", note: "Upcoming on the calendar", auto: "events" },
+    { id: "k3", label: "Startups still active", value: "85%", note: "Of all startups incubated" },
+    { id: "k5", label: "Startups with a woman founder", value: "55%", note: "At least one woman founder" },
+    { id: "k6", label: "Patents filed", value: "10+", note: "By SRIIF startups" },
+    { id: "k7", label: "Prototypes at Innovations Demo Day", value: "30+", note: "Demo Day 2024" },
+    { id: "k8", label: "Student teams in SVDP 2.0", value: "28", note: "Student Venture Development Programme" },
+    { id: "k4", label: "Upcoming events", value: "4", note: "Counted live from the events calendar", auto: "events" },
   ],
   events: [
     { id: "e-apply26", title: "Incubation applications close", date: "2026-12-10", time: "11:59 PM", place: "Online", category: "Workshop", summary: "Last day to apply to the SRIIF Startup Incubation Programme 2026.", details: "Students, researchers, faculty, innovators and early-stage startups across India working in healthcare, life sciences, assistive technology, sports science or climate and sustainability can apply.", registerUrl: "/apply", img: img("apply-india.jpg") },
@@ -245,6 +216,30 @@ const cms: Cms = {
     { id: "bd2", name: "To be announced", role: "Academic advisor", bio: "Faculty representative from SRIHER research.", img: "" },
     { id: "bd3", name: "To be announced", role: "Industry advisor", bio: "Healthcare and medtech industry leader.", img: "" },
     { id: "bd4", name: "To be announced", role: "Investment advisor", bio: "Angel and venture investment expertise.", img: "" },
+  ],
+  team: [
+    { id: "tm1", name: "Dr. Vidya Ramkumar", role: "Faculty Incharge", bio: "Leads the incubation centre.", img: img("vidya.webp") },
+    { id: "tm2", name: "Mr. Ganesh Saravanan", role: "Manager", bio: "Manages the incubation centre.", img: "" },
+    { id: "tm3", name: "Mr. S. Venkat", role: "Head – Mentor Network", bio: "Connects startups with domain mentors.", img: "" },
+    { id: "tm4", name: "Ms. P. Harish", role: "Community Lead", bio: "Events, founder meetups and outreach.", img: "" },
+  ],
+  focusTech: [
+    { id: "ft1", label: "AI / ML", icon: "Brain" },
+    { id: "ft2", label: "Medical electronics", icon: "Cpu" },
+    { id: "ft3", label: "IoT & wearables", icon: "Watch" },
+    { id: "ft4", label: "Biotechnology", icon: "Dna" },
+    { id: "ft5", label: "3D printing", icon: "Printer" },
+    { id: "ft6", label: "Digital platforms", icon: "Smartphone" },
+  ],
+  focusAreas: [
+    { id: "fa1", label: "Medical devices", icon: "Stethoscope" },
+    { id: "fa2", label: "Diagnostics", icon: "Microscope" },
+    { id: "fa3", label: "Drug discovery", icon: "FlaskConical" },
+    { id: "fa4", label: "Digital health", icon: "Activity" },
+    { id: "fa5", label: "Vaccines & AMR", icon: "Syringe" },
+    { id: "fa6", label: "Assistive technology", icon: "Accessibility" },
+    { id: "fa7", label: "Sports science", icon: "Dumbbell" },
+    { id: "fa8", label: "Climate & sustainability", icon: "Leaf" },
   ],
   social: { linkedin: "", x: "", instagram: "", youtube: "" },
   equipment: [
@@ -288,16 +283,20 @@ const cms: Cms = {
   ],
   // GSTIN, PAN and bank details are blank until an admin fills them in Billing → Settings.
   billing: {
-    legalName: "Sri Ramachandra Innovation Incubation Foundation", gstin: "", pan: "", state: "33",
+    // DUMMY GSTIN, PAN and bank/UPI details for the demo. Replace with SRIIF's real ones in Billing → Settings.
+    legalName: "Sri Ramachandra Innovation Incubation Foundation", gstin: "33AAATS1234A1Z5", pan: "AAATS1234A", state: "33",
     address: "SRIIF, Dental Basement, Sri Ramachandra Institute of Higher Education and Research, Porur, Chennai – 600116",
-    prefix: "SRIIF", defaultGst: 18, reverseCharge: false, terms: "Payment due within 10 days of the invoice date.",
-    bank: { name: "", account: "", ifsc: "", branch: "", upi: "" },
+    prefix: "SRIIF", defaultGst: 18, reverseCharge: false, terms: "Monthly dues are payable by the 10th of the month. The tax invoice is issued on payment.",
+    bank: { name: "Demo Bank", account: "000123456789", ifsc: "DEMO0001234", branch: "Porur", upi: "sriif.demo@okbank" },
+    cycle: "Monthly", numbering: "Simple", joinCutoff: 15, dueDay: 10, duesFrom: "2026-11", automation: { dues: "Review", reminders: "Review" }, lateFeePct: 0,
+    gateway: { provider: "None", url: "", key: "" },
   },
 };
 
 export const seed: DB = {
   users: [
     { id: "u-a1", name: "Lakshmi", email: "admin@sriif.in", phone: "9000000001", role: "admin", designation: "SRIIF Admin", active: true },
+    { id: "u-ac1", name: "Ravi", email: "accounts@sriif.in", phone: "9000000002", role: "accountant", designation: "Accounts", active: true },
     { id: "u-s1", name: "Priya Raman", email: "priya@careloop.example.in", phone: "9876543210", role: "startup", designation: "CEO & Co-founder", startupId: "s1", active: true },
     { id: "u-s2", name: "Arjun Das", email: "arjun@careloop.example.in", phone: "9876500000", role: "startup", designation: "CTO & Co-founder", startupId: "s1", active: true },
     { id: "u-s3", name: "Karthik N", email: "karthik@greenleaf.example.in", phone: "9845012345", role: "startup", designation: "Founder", startupId: "s2", active: true },
@@ -332,10 +331,14 @@ export const seed: DB = {
     { id: "n2", title: "Q4 progress report due", body: "Submit your Q4 2026 progress report by 10 Jan 2027.", date: "2026-11-15" },
   ],
   audit: [{ at: "2026-11-20 10:00", by: "Lakshmi", action: "Logged onboarding request from OrthoPrint" }],
-  facilities: Object.keys(FACILITY_RULES),
+  facilities: SEED_SPACES.filter((f) => f.bookable).map((f) => f.name),
   blocks: [
     { id: "bl1", facility: "Board Room", date: "2026-12-04", slot: "Full day", kind: "External event", reason: "SRIHER research council meeting" },
     { id: "bl2", facility: "Instrument Facility (wet lab)", date: "2026-12-01", slot: "Full day", kind: "Maintenance", reason: "Annual freezer servicing" },
+  ],
+  channels: [
+    { id: "ch-cohort", name: "Cohort 2026-A", desc: "All startups in the 2026-A cohort and the SRIIF team.", kind: "group", members: ["s1", "s2", "s3"], createdBy: "Lakshmi", createdAt: "2026-11-01", pinned: [] },
+    { id: "ch-news", name: "SRIIF Announcements", desc: "Official updates from SRIIF. Only SRIIF can post here.", kind: "announcement", members: ["s1", "s2", "s3"], createdBy: "Lakshmi", createdAt: "2026-11-01", pinned: [] },
   ],
   messages: [
     { id: "msg1", startupId: "s1", by: "Lakshmi", role: "admin", text: "Hi Priya, please share the signed hospital pilot MoU when ready so we can add it to your records.", at: "2026-11-21 11:05", read: true },

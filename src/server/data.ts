@@ -1,7 +1,8 @@
 import "server-only";
 // Maps between Postgres rows and the app's DB object (src/lib/types.ts).
 // Rows mirror the app types field for field; `position` keeps list order, `startupId` links children.
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
+const DbNull = Prisma.DbNull;
 import { seed } from "@/lib/seed";
 import type { AuditEntry, Cms, DB, Startup } from "@/lib/types";
 import { prisma } from "./prisma";
@@ -16,10 +17,10 @@ export type ChildKey = (typeof CHILDREN)[number];
 const CHILD_MODEL: Record<ChildKey, string> = { docs: "document", funding: "funding", awards: "award", reports: "report", bookings: "booking", invoices: "invoice" };
 
 /** Top-level collections with their own tables. */
-export const TOP = ["users", "tickets", "requests", "notices", "blocks", "messages", "inquiries"] as const;
+export const TOP = ["users", "tickets", "requests", "notices", "blocks", "messages", "channels", "inquiries"] as const;
 export type TopKey = (typeof TOP)[number];
-const TOP_MODEL: Record<TopKey, string> = { users: "user", tickets: "ticket", requests: "joinRequest", notices: "notice", blocks: "facilityBlock", messages: "message", inquiries: "inquiry" };
-const ORDERED = new Set<TopKey>(["tickets", "requests", "notices", "blocks", "messages", "inquiries"]);
+const TOP_MODEL: Record<TopKey, string> = { users: "user", tickets: "ticket", requests: "joinRequest", notices: "notice", blocks: "facilityBlock", messages: "message", channels: "channel", inquiries: "inquiry" };
+const ORDERED = new Set<TopKey>(["tickets", "requests", "notices", "blocks", "messages", "channels", "inquiries"]);
 
 // Dynamic model access by name (all models share the id-keyed shape used here).
 type Delegate = {
@@ -42,6 +43,8 @@ function toRow(o: Obj, extra: Obj = {}, omit: string[] = []): Obj {
   return { ...r, ...extra };
 }
 
+const OPTIONAL_JSON = ["pitchDeck", "compliance", "pending", "pitch", "milestones", "seatRequests", "custom", "autopay", "charges", "seatLog"];
+const OPTIONAL_TEXT = ["capTableFile", "capTableFileId"];
 const STARTUP_JSON_DEFAULTS = { founders: [], holdings: [], annual: [], meetings: [], memberRequests: [] };
 const ALL_CHILD_KEYS = [...CHILDREN] as string[];
 
@@ -60,7 +63,7 @@ export async function loadDb(): Promise<DB> {
       CHILDREN.forEach((k, i) => { (o as unknown as Obj)[k] = children[i].filter((c) => c.startupId === s.id).map((c) => fromRow(c, ["startupId"])); });
       return o;
     }),
-    users: [], tickets: [], requests: [], notices: [], blocks: [], messages: [], inquiries: [],
+    users: [], tickets: [], requests: [], notices: [], blocks: [], messages: [], channels: [], inquiries: [],
     audit: audit.map((a): AuditEntry => ({ at: a.at, by: a.by, action: a.action })),
     facilities: set.facilities ?? seed.facilities,
     cms: { ...seed.cms, ...(set.cms ?? {}) },
@@ -80,7 +83,10 @@ async function syncList(tx: Tx, name: string, prev: Obj[], next: Obj[], extra: O
   for (const [i, x] of next.entries()) {
     const o = old.get(x.id as string);
     if (o && same(o.x, x) && (!ordered || o.i === i)) continue;
-    const data = toRow(x, { ...extra, ...(ordered ? { position: i } : {}) }, omit);
+    // Fields the new version dropped are cleared (Json columns need DbNull, others null).
+    const cleared: Obj = {};
+    if (o) for (const k of Object.keys(o.x)) if (!(k in x) && !omit.includes(k)) cleared[k] = o.x[k] !== null && typeof o.x[k] === "object" ? DbNull : null;
+    const data = toRow(x, { ...cleared, ...extra, ...(ordered ? { position: i } : {}) }, omit);
     await model(tx, name).upsert({ where: { id: x.id }, create: data, update: data });
   }
 }
@@ -97,7 +103,10 @@ export async function persist(prev: DB, next: DB) {
       const o = old.get(s.id);
       const strip = (x: Startup) => Object.fromEntries(Object.entries(x).filter(([k]) => !ALL_CHILD_KEYS.includes(k)));
       if (!o || !same(strip(o.s), strip(s)) || o.i !== i) {
-        const data = toRow(strip(s), { position: i }) as Prisma.StartupUncheckedCreateInput;
+        // Optional columns missing from the object are cleared, not left at their old value.
+        const miss = (k: string) => (s as unknown as Obj)[k] === undefined;
+        const cleared: Obj = { ...Object.fromEntries(OPTIONAL_JSON.filter(miss).map((k) => [k, DbNull])), ...Object.fromEntries(OPTIONAL_TEXT.filter(miss).map((k) => [k, null])) };
+        const data = toRow(strip(s), { position: i, ...cleared }) as Prisma.StartupUncheckedCreateInput;
         await tx.startup.upsert({ where: { id: s.id }, create: data, update: data });
       }
       for (const k of CHILDREN) await syncList(tx, CHILD_MODEL[k], (o?.s[k] ?? []) as unknown as Obj[], s[k] as unknown as Obj[], { startupId: s.id });
@@ -121,4 +130,4 @@ export async function cachedDb(): Promise<DB> {
   return db;
 }
 
-export const EMPTY: DB = { users: [], startups: [], tickets: [], requests: [], notices: [], audit: [], facilities: [], blocks: [], messages: [], inquiries: [], cms: seed.cms };
+export const EMPTY: DB = { users: [], startups: [], tickets: [], requests: [], notices: [], audit: [], facilities: [], blocks: [], messages: [], channels: [], inquiries: [], cms: seed.cms };

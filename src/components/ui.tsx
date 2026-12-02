@@ -31,6 +31,16 @@ export function LinkButton({ href, variant = "primary", size = "md", className, 
   return <Link href={href} className={cls}>{children}</Link>;
 }
 
+/** Pen button: switches a card from view to edit mode. While editing it shows Cancel. */
+export function EditPen({ editing, onEdit, onCancel, label = "Edit" }: { editing: boolean; onEdit: () => void; onCancel: () => void; label?: string }) {
+  return editing
+    ? <button type="button" onClick={onCancel} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+    : <button type="button" onClick={onEdit} aria-label={label} title={label} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-brand ring-1 ring-brand/30 hover:bg-brand-50"><PenIcon />{label}</button>;
+}
+function PenIcon() {
+  return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>;
+}
+
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
     <section className={cx("min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6", className)}>
@@ -56,7 +66,7 @@ const badgeTones: Record<string, string> = {
 const statusTone: Record<string, keyof typeof badgeTones> = {
   Paid: "green", Approved: "green", Resolved: "green", Done: "green", Active: "green", Onboarded: "green", Confirmed: "green", Closed: "slate", Graduated: "blue",
   Due: "amber", Pending: "amber", Open: "amber", Requested: "amber", New: "amber", "In review": "blue", "In progress": "blue",
-  Replied: "blue", Verified: "green", Missing: "red",
+  Replied: "blue", Verified: "green", Missing: "red", Verifying: "blue", "Part paid": "amber", Paused: "amber",
   Overdue: "red", Rejected: "red", Declined: "red", Cancelled: "slate", Exited: "slate", Waived: "slate", High: "red", Normal: "slate", Low: "slate",
 };
 

@@ -44,3 +44,8 @@ next-env.d.ts
 AGENTS.md
 !.env.example
 /src/generated
+/uploads
+
+# local data: uploaded files and reference photos
+/uploads
+/docs/sriher/photos
