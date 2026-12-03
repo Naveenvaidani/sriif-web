@@ -652,8 +652,8 @@ export function EquipmentBlock() {
           <ul className="flex gap-6 transition-transform duration-700 ease-[cubic-bezier(.22,.8,.2,1)]" style={{ transform: `translateX(calc(${-at} * (100% + 24px) / ${per}))` }}>
             {list.map((e, k) => (
               <li key={e.id} aria-hidden={k < at || k >= at + per} className="group shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 transition duration-500 hover:-translate-y-1.5 hover:shadow-xl" style={{ flexBasis: `calc((100% - ${(per - 1) * 24}px) / ${per})` }}>
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#eef1f7]">
-                  {e.img ? <Image src={e.img} alt={e.name} fill sizes="(min-width:1024px) 300px, (min-width:520px) 50vw, 90vw" unoptimized={e.img.startsWith("data:")} className="scale-[1.06] object-cover transition duration-700 group-hover:scale-[1.14]" /> : <FlaskConical size={48} className="absolute inset-0 m-auto text-brand/50" aria-hidden />}
+                <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-b from-[#f4f7fc] to-[#e9eef6]">
+                  {e.img ? <Image src={e.img} alt={e.name} fill sizes="(min-width:1024px) 300px, (min-width:520px) 50vw, 90vw" unoptimized={e.img.startsWith("data:")} className="object-contain p-3 transition duration-500 group-hover:scale-105" /> : <FlaskConical size={48} className="absolute inset-0 m-auto text-brand/50" aria-hidden />}
                 </div>
                 <div className="p-5">
                   <h3 className="font-bold text-brand-dark">{e.name}</h3>
@@ -664,9 +664,9 @@ export function EquipmentBlock() {
           </ul>
         </div>
         {last > 0 && (
-          <div className="mt-6 flex justify-center gap-1.5" role="group" aria-label="Choose position">
+          <div className="mt-6 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Choose position">
             {Array.from({ length: last + 1 }, (_, k) => (
-              <button key={k} onClick={() => setI(k)} aria-label={`Show instrument ${k + 1}`} aria-current={k === at} className="flex h-8 items-center"><span className={cx("block h-1.5 rounded-full transition-all duration-500", k === at ? "w-8 bg-accent" : "w-2.5 bg-slate-300 hover:bg-slate-400")} /></button>
+              <button key={k} onClick={() => setI(k)} aria-label={`Show instrument ${k + 1}`} aria-current={k === at} className="flex h-6 items-center"><span className={cx("block h-1.5 rounded-full transition-all duration-500", k === at ? "w-8 bg-accent" : "w-2.5 bg-slate-300 hover:bg-slate-400")} /></button>
             ))}
           </div>
         )}
